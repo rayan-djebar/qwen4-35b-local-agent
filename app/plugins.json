@@ -1,0 +1,28 @@
+{
+  "search": {
+    "url": "https://mcp.exa.ai/mcp",
+    "description": "web search without key (used by web_search)"
+  },
+  "search2": {
+    "description": "second web search without key (also image_search and scientific sources)",
+    "url": "https://mcp.parallel.ai/mcp"
+  },
+  "browser": {
+    "command": [
+      "npx",
+      "-y",
+      "@playwright/mcp@0.0.88",
+      "--headless",
+      "--isolated",
+      "--browser",
+      "chrome",
+      "--blocked-origins",
+      "http://127.0.0.1:8087;http://localhost:8087"
+    ],
+    "description": "real invisible browser with an empty profile: open pages, click, type, take screenshots"
+  },
+  "docs": {
+    "url": "https://mcp.context7.com/mcp",
+    "description": "up-to-date documentation of programming libraries"
+  }
+}

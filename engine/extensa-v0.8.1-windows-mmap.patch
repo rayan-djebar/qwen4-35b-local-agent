@@ -1,0 +1,465 @@
+diff --git a/configure.py b/configure.py
+index fc6a195..608a453 100644
+--- a/configure.py
++++ b/configure.py
+@@ -347,7 +347,7 @@ def generate_windows_ninja(args, models, cxx_sources, cu_sources, defines, exper
+     link_debug = "/DEBUG " if args.debug else "/GUARD:CF "
+     xcompiler = (
+         f"/std:c++20,/utf-8,{cu_host_opt},/EHsc,/GR-,{crt_flag},"
+-        "/DNOMINMAX,/DWIN32_LEAN_AND_MEAN,/D_CRT_SECURE_NO_WARNINGS"
++        "/DNOMINMAX,/DWIN32_LEAN_AND_MEAN,/D_CRT_SECURE_NO_WARNINGS,/Zc:preprocessor"
+     )
+ 
+     lines = [
+diff --git a/include/extensa/core/memory.hpp b/include/extensa/core/memory.hpp
+index 7af8062..71e98da 100644
+--- a/include/extensa/core/memory.hpp
++++ b/include/extensa/core/memory.hpp
+@@ -261,10 +261,8 @@ private:
+     bool pinned_{false};
+     bool registered_{false};
+     bool file_backed_{false};
+-#ifndef _WIN32
+     int file_fd_{-1};
+     uint64_t file_offset_{0};
+-#endif
+ };
+ 
+ struct HostMemInfo {
+diff --git a/src/core/expert_store.cpp b/src/core/expert_store.cpp
+index 6adb530..bd4a397 100644
+--- a/src/core/expert_store.cpp
++++ b/src/core/expert_store.cpp
+@@ -18,6 +18,62 @@
+ #include <sys/stat.h>
+ #include <sys/statvfs.h>
+ #include <unistd.h>
++#else
++#include "extensa/core/win_compat.hpp"
++#include <fcntl.h>
++#include <io.h>
++#include <process.h>
++#include <sys/stat.h>
++// Thin POSIX layer so the store builder below is shared between Linux and Windows. MSVC's off_t and struct stat
++// are 32-bit, which would corrupt a 17 GiB file: force the 64-bit variants in this translation unit.
++using extensa::compat::ssize_t;
++#define off_t long long
++#define stat _stat64
++#define fstat _fstat64
++#define O_CLOEXEC (_O_BINARY | _O_NOINHERIT)
++#define O_NOFOLLOW 0
++#define O_DIRECTORY 0
++#define POSIX_FADV_RANDOM 0
++#define POSIX_FADV_DONTNEED 0
++#define SYNC_FILE_RANGE_WAIT_BEFORE 0
++#define SYNC_FILE_RANGE_WRITE 0
++#define SYNC_FILE_RANGE_WAIT_AFTER 0
++#define W_OK 2
++struct statvfs { unsigned long long f_bavail, f_frsize; };
++static int statvfs(const char* path, struct statvfs* out) {
++    uint64_t free_bytes = 0;
++    if (!extensa::compat::query_free_disk_bytes(path, free_bytes)) { errno = EIO; return -1; }
++    out->f_bavail = free_bytes;
++    out->f_frsize = 1;
++    return 0;
++}
++static ssize_t win_file_io(int fd, void* buf, uint64_t n, long long off, bool write) {
++    OVERLAPPED ov{};
++    ov.Offset = static_cast<DWORD>(off & 0xffffffffll);
++    ov.OffsetHigh = static_cast<DWORD>(static_cast<unsigned long long>(off) >> 32);
++    const HANDLE h = reinterpret_cast<HANDLE>(_get_osfhandle(fd));
++    const DWORD want = static_cast<DWORD>(n > (64ull << 20) ? (64ull << 20) : n);
++    DWORD got = 0;
++    const BOOL ok = write ? WriteFile(h, buf, want, &got, &ov) : ReadFile(h, buf, want, &got, &ov);
++    if (ok) return static_cast<ssize_t>(got);
++    if (!write && GetLastError() == ERROR_HANDLE_EOF) return 0;
++    errno = EIO;
++    return -1;
++}
++static ssize_t pread(int fd, void* buf, uint64_t n, long long off) { return win_file_io(fd, buf, n, off, false); }
++static ssize_t pwrite(int fd, const void* buf, uint64_t n, long long off) { return win_file_io(fd, const_cast<void*>(buf), n, off, true); }
++static int posix_fadvise(int, long long, long long, int) { return 0; }
++static int sync_file_range(int, long long, long long, int) { return 0; }
++static int fallocate(int fd, int, long long, long long len) { errno = _chsize_s(fd, len); return errno == 0 ? 0 : -1; }
++static int ftruncate(int fd, long long len) { return fallocate(fd, 0, 0, len); }
++static int fdatasync(int fd) { return _commit(fd); }
++static int fsync(int fd) { return _commit(fd); }
++static int win_replace_file(const char* from, const char* to) {
++    if (MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 0;
++    errno = EACCES;
++    return -1;
++}
++#define rename win_replace_file
+ #endif
+ 
+ namespace extensa {
+@@ -43,19 +99,11 @@ bool resolve_expert_store_options(const std::string& cli_mode, const std::string
+         err = "invalid expert store mode '" + mode + "' (expected ram or mmap)";
+         return false;
+     }
+-#ifdef _WIN32
+-    if (out.mode == ExpertStoreMode::Mmap) {
+-        err = "--expert-store mmap is not supported on Windows yet (Linux only)";
+-        return false;
+-    }
+-#endif
+     const char* env_path = std::getenv("EXTENSA_EXPERT_STORE_PATH");
+     out.path = !cli_path.empty() ? cli_path : (env_path != nullptr ? std::string(env_path) : std::string());
+     return true;
+ }
+ 
+-#ifndef _WIN32
+-
+ namespace {
+ 
+ constexpr char kMagic[8] = {'E', 'X', 'T', 'S', 'T', 'O', 'R', 'E'};
+@@ -132,6 +180,9 @@ std::string parent_dir(const std::string& path) {
+ 
+ // Remove `<path>.tmp.<pid>` files whose process is gone (e.g. a build interrupted with Ctrl-C).
+ void remove_stale_tmp_files(const std::string& path) {
++#ifdef _WIN32
++    (void) path;  // no POSIX pid probe; a leftover .tmp file is harmless and can be deleted by hand
++#else
+     namespace fs = std::filesystem;
+     const std::string prefix = fs::path(path).filename().string() + ".tmp.";
+     std::error_code ec;
+@@ -149,6 +200,7 @@ void remove_stale_tmp_files(const std::string& path) {
+             if (!rec) std::fprintf(stderr, "[extensa] removed stale partial expert store %s\n", ent.path().c_str());
+         }
+     }
++#endif
+ }
+ 
+ struct FdCloser {
+@@ -215,8 +267,12 @@ bool expert_store_fingerprint(const ExpertStoreSpec& spec, uint64_t& out, std::s
+         const std::string name = std::filesystem::path(p).filename().string();
+         f.bytes(name.data(), name.size());
+         f.pod(static_cast<uint64_t>(st.st_size));
++#ifdef _WIN32
++        f.pod(static_cast<int64_t>(st.st_mtime));
++#else
+         f.pod(static_cast<int64_t>(st.st_mtim.tv_sec));
+         f.pod(static_cast<int64_t>(st.st_mtim.tv_nsec));
++#endif
+     }
+     for (const auto& op : spec.ops) {
+         f.pod(op.shard);
+@@ -457,32 +513,5 @@ std::string expert_store_default_path(const std::string& model_dir, uint64_t fin
+     return base + name;
+ }
+ 
+-#else  // _WIN32: the store builder and mapping are POSIX-only for now; the CLI rejects --expert-store mmap.
+-
+-namespace {
+-constexpr const char* kWinUnsupported = "--expert-store mmap is not supported on Windows yet (Linux only)";
+-}  // namespace
+-
+-bool expert_store_fingerprint(const ExpertStoreSpec&, uint64_t& out, std::string& err) {
+-    out = 0;
+-    err = kWinUnsupported;
+-    return false;
+-}
+-
+-bool expert_store_is_valid(const std::string&, const ExpertStoreSpec&, uint64_t, std::string& why) {
+-    why = kWinUnsupported;
+-    return false;
+-}
+-
+-bool expert_store_build(const std::string&, const ExpertStoreSpec&, uint64_t, uint32_t, std::string& err) {
+-    err = kWinUnsupported;
+-    return false;
+-}
+-
+-std::string expert_store_default_path(const std::string& model_dir, uint64_t) {
+-    return model_dir + "/.extensa-expert-store.bin";
+-}
+-
+-#endif  // _WIN32
+ 
+ }  // namespace extensa
+diff --git a/src/core/memory.cu b/src/core/memory.cu
+index 857673a..493e9d6 100644
+--- a/src/core/memory.cu
++++ b/src/core/memory.cu
+@@ -23,6 +23,8 @@
+ #include <sys/mman.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
++#else
++#include <psapi.h>
+ #endif
+ 
+ namespace extensa {
+@@ -1045,16 +1047,129 @@ void PinnedArena::advise_dontneed(uint64_t offset, uint64_t bytes) const {
+     }
+ }
+ #else
+-bool PinnedArena::init_file_backed(const std::string& path, uint64_t, uint64_t, MapAdvice, std::string& err) {
++// Mapped pages that sit in the working set count as used RAM on Windows (Linux page cache stays reclaimable), so a hot
++// store would starve the desktop. A hard cap makes the OS move the oldest pages to the standby list: still cached, but
++// free for any other app. The cap moves only when it must: down when other apps leave less than 1.75 GiB free, up when more
++// than 5 GiB stay unused, because each trim costs hot pages. EXTENSA_EXPERT_STORE_WS_MIB sets a fixed cap, 0 disables it.
++static bool set_working_set_cap(uint64_t cap) {
++    return SetProcessWorkingSetSizeEx(GetCurrentProcess(), 1u << 20, static_cast<SIZE_T>(cap),
++                                      QUOTA_LIMITS_HARDWS_MIN_DISABLE | QUOTA_LIMITS_HARDWS_MAX_ENABLE) != 0;
++}
++
++static uint64_t wanted_working_set_cap(uint64_t* available = nullptr) {
++    constexpr uint64_t kGiB = 1ull << 30;
++    PROCESS_MEMORY_COUNTERS pmc{};
++    MEMORYSTATUSEX mem{};
++    mem.dwLength = sizeof(mem);
++    if (!K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)) || !GlobalMemoryStatusEx(&mem)) return 0;
++    if (available != nullptr) *available = mem.ullAvailPhys;
++    const uint64_t total = pmc.WorkingSetSize + mem.ullAvailPhys;
++    return total > 7ull * kGiB ? total - 3ull * kGiB : 4ull * kGiB;
++}
++
++static void follow_working_set_cap(uint64_t cap) {
++    for (;;) {
++        Sleep(2000);
++        uint64_t available = 0;
++        const uint64_t wanted = wanted_working_set_cap(&available);
++        if (wanted == 0) continue;
++        const bool short_of_ram = available < (7ull << 28) && wanted < cap;
++        const bool unused_ram = available > (5ull << 30) && wanted > cap;
++        if ((short_of_ram || unused_ram) && set_working_set_cap(wanted)) cap = wanted;
++    }
++}
++
++static void cap_working_set() {
++    const char* env = std::getenv("EXTENSA_EXPERT_STORE_WS_MIB");
++    const uint64_t cap = env ? std::strtoull(env, nullptr, 10) << 20 : wanted_working_set_cap();
++    if (cap == 0) return;
++    const bool ok = set_working_set_cap(cap);
++    std::fprintf(stderr, "[extensa] expert store: working set cap %.1f GiB%s\n",
++                 static_cast<double>(cap) / static_cast<double>(1ull << 30), ok ? "" : " (refused by Windows)");
++    static std::atomic<bool> following{false};
++    if (ok && env == nullptr && !following.exchange(true)) std::thread(follow_working_set_cap, cap).detach();
++}
++
++// Windows port: a read-only section view replaces mmap, PrefetchVirtualMemory replaces MADV_WILLNEED (clustered reads
++// at high queue depth instead of serial 4 KiB faults) and VirtualUnlock on an unlocked range trims it from the
++// working set (documented behaviour), leaving the pages on the standby list for the OS to reclaim.
++bool PinnedArena::init_file_backed(const std::string& path, uint64_t file_offset, uint64_t capacity_bytes,
++                                   MapAdvice advice, std::string& err) {
+     release();
+-    err = "--expert-store mmap is not supported on Windows yet (cannot map " + path + ")";
+-    return false;
++    if (capacity_bytes == 0) {
++        err = "empty expert store";
++        return false;
++    }
++    const DWORD hint = advice == MapAdvice::Random       ? FILE_FLAG_RANDOM_ACCESS
++                       : advice == MapAdvice::Sequential ? FILE_FLAG_SEQUENTIAL_SCAN
++                                                         : 0;
++    const HANDLE file = CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
++                                    FILE_ATTRIBUTE_NORMAL | hint, nullptr);
++    if (file == INVALID_HANDLE_VALUE) {
++        err = "cannot open expert store " + path + ": " + compat::win32_error_string(GetLastError());
++        return false;
++    }
++    LARGE_INTEGER size{};
++    if (!GetFileSizeEx(file, &size) || static_cast<uint64_t>(size.QuadPart) < file_offset + capacity_bytes) {
++        CloseHandle(file);
++        err = "expert store " + path + " is truncated";
++        return false;
++    }
++    const HANDLE section = CreateFileMappingA(file, nullptr, PAGE_READONLY, 0, 0, nullptr);
++    CloseHandle(file);
++    // View offsets must be 64 KiB aligned, the payload starts at 4 KiB: map from 0 and step over the header.
++    void* view = section != nullptr ? MapViewOfFile(section, FILE_MAP_READ, 0, 0, 0) : nullptr;
++    const DWORD code = GetLastError();
++    if (section != nullptr) CloseHandle(section);  // the view keeps the section alive
++    if (view == nullptr) {
++        err = "cannot map expert store " + path + ": " + compat::win32_error_string(code);
++        return false;
++    }
++    host_base_ = static_cast<uint8_t*>(view) + file_offset;
++    dev_base_ = nullptr;
++    capacity_ = capacity_bytes;
++    pinned_bytes_ = 0;
++    slab_bytes_ = 0;
++    registered_slabs_.clear();
++    pinned_ = false;
++    registered_ = false;
++    file_backed_ = true;
++    file_offset_ = file_offset;
++    cap_working_set();
++    return true;
+ }
+ 
+-void PinnedArena::advise_willneed(uint64_t, uint64_t) const {}
+-void PinnedArena::advise_willneed_if_cold(uint64_t, uint64_t) const {}
+-void PinnedArena::advise_dontneed(uint64_t, uint64_t) const {}
+-bool PinnedArena::is_range_resident(uint64_t, uint64_t) const { return true; }
++void PinnedArena::advise_willneed(uint64_t offset, uint64_t bytes) const {
++    if (!file_backed_ || host_base_ == nullptr || bytes == 0 || offset >= capacity_) return;
++    WIN32_MEMORY_RANGE_ENTRY range{host_base_ + offset, static_cast<SIZE_T>(std::min(bytes, capacity_ - offset))};
++    (void) PrefetchVirtualMemory(GetCurrentProcess(), 1, &range, 0);
++}
++
++bool PinnedArena::is_range_resident(uint64_t offset, uint64_t bytes) const {
++    if (!file_backed_) return true;
++    if (host_base_ == nullptr || bytes == 0 || offset >= capacity_) return false;
++    // ponytail: samples one page every 64 KiB; reads are clustered, so a full 4 KiB scan buys nothing.
++    const uint64_t end = offset + std::min(bytes, capacity_ - offset);
++    PSAPI_WORKING_SET_EX_INFORMATION info[64];
++    for (uint64_t at = offset; at < end;) {
++        DWORD n = 0;
++        for (; n < 64 && at < end; at += 65536ull) info[n++].VirtualAddress = host_base_ + at;
++        if (!K32QueryWorkingSetEx(GetCurrentProcess(), info, n * sizeof(info[0]))) return false;
++        for (DWORD i = 0; i < n; ++i) {
++            if (!info[i].VirtualAttributes.Valid) return false;
++        }
++    }
++    return true;
++}
++
++void PinnedArena::advise_willneed_if_cold(uint64_t offset, uint64_t bytes) const {
++    if (!is_range_resident(offset, bytes)) advise_willneed(offset, bytes);
++}
++
++void PinnedArena::advise_dontneed(uint64_t offset, uint64_t bytes) const {
++    if (!file_backed_ || host_base_ == nullptr || bytes == 0 || offset >= capacity_) return;
++    (void) VirtualUnlock(host_base_ + offset, static_cast<SIZE_T>(std::min(bytes, capacity_ - offset)));
++}
+ #endif
+ 
+ bool PinnedArena::apply_cpu_thp(bool enable) const {
+@@ -1076,7 +1191,10 @@ bool PinnedArena::apply_cpu_thp(bool enable) const {
+ void PinnedArena::release() {
+     if (host_base_ != nullptr) {
+         if (file_backed_) {
+-#ifndef _WIN32
++#ifdef _WIN32
++            (void) UnmapViewOfFile(host_base_ - file_offset_);
++            file_offset_ = 0;
++#else
+             (void) ::munmap(host_base_, capacity_);
+             if (file_fd_ >= 0) {
+                 ::close(file_fd_);
+diff --git a/src/server/http_server.cpp b/src/server/http_server.cpp
+index ace176f..8d20b27 100644
+--- a/src/server/http_server.cpp
++++ b/src/server/http_server.cpp
+@@ -3178,6 +3178,7 @@ int run_openai_server(const ServerHooks& hooks,
+     BoundedQueue<ParsedWorkItem> gpu_queue(kMaxQueuedConnections);
+     Metrics metrics{hooks, cfg};
+     metrics.publish();
++    std::atomic<bool> sleep_asked{false};
+     std::atomic<bool> sleeping_flag{hooks.is_awake ? !hooks.is_awake() : false};
+     std::atomic<bool> sleep_failed_flag{false};
+ 
+@@ -3332,6 +3333,12 @@ int run_openai_server(const ServerHooks& hooks,
+                     compat::close_socket(cfd);
+                     continue;
+                 }
++                if (req.method == "POST" && req.path == "/sleep") {  // frees the VRAM now for another program; the next request wakes the engine
++                    sleep_asked.store(true, std::memory_order_release);
++                    send_json_response(cfd, 202, "Accepted", "{\"status\":\"sleep requested\"}", cfg.cors_origin);
++                    compat::close_socket(cfd);
++                    continue;
++                }
+                 const bool is_gpu_route =
+                     (req.method == "POST" && (req.path == "/v1/chat/completions" ||
+                                               req.path == "/v1/messages" ||
+@@ -3377,7 +3384,8 @@ int run_openai_server(const ServerHooks& hooks,
+         if (pop_st == BoundedQueue<ParsedWorkItem>::PopStatus::Timeout) {
+             if (hooks.idle_maintenance) hooks.idle_maintenance();
+             const bool retry_failed = sleep_failed_flag.load(std::memory_order_acquire);
+-            if (cfg.idle_sleep_sec > 0 && hooks.is_awake && hooks.sleep_now &&
++            const bool asked = sleep_asked.exchange(false, std::memory_order_acq_rel);
++            if ((asked || cfg.idle_sleep_sec > 0) && hooks.is_awake && hooks.sleep_now &&
+                 (hooks.is_awake() || retry_failed)) {
+                 const auto now = Clock::now();
+                 const auto idle_s = std::chrono::duration_cast<std::chrono::seconds>(now - last_activity).count();
+@@ -3386,7 +3394,7 @@ int run_openai_server(const ServerHooks& hooks,
+                     last_sleep_attempt == Clock::time_point::min() ||
+                     std::chrono::duration_cast<std::chrono::seconds>(now - last_sleep_attempt).count() >=
+                         static_cast<int64_t>(cfg.idle_sleep_sec);
+-                if (idle_s >= static_cast<int64_t>(cfg.idle_sleep_sec) && retry_due) {
++                if (asked || (idle_s >= static_cast<int64_t>(cfg.idle_sleep_sec) && retry_due)) {
+                     if (hooks.sleep_now()) {
+                         metrics.hit_ratio = -1;
+                         metrics.stats = {};
+diff --git a/tests/test_core_server.cpp b/tests/test_core_server.cpp
+index e059719..ecd99b6 100644
+--- a/tests/test_core_server.cpp
++++ b/tests/test_core_server.cpp
+@@ -54,21 +54,6 @@ void test_fp8_quant_gpu() {
+ 
+ 
+ void test_expert_store_file_backed_arena() {
+-#ifdef _WIN32
+-    using namespace extensa;
+-    ExpertStoreMode mode = ExpertStoreMode::Ram;
+-    EXTENSA_ASSERT(parse_expert_store_mode("mmap", mode) && mode == ExpertStoreMode::Mmap);
+-    EXTENSA_ASSERT(parse_expert_store_mode("ram", mode) && mode == ExpertStoreMode::Ram);
+-    EXTENSA_ASSERT(!parse_expert_store_mode("auto", mode));
+-    ExpertStoreOptions opts;
+-    std::string err;
+-    EXTENSA_ASSERT(resolve_expert_store_options("ram", "", opts, err) && opts.mode == ExpertStoreMode::Ram);
+-    EXTENSA_ASSERT(!resolve_expert_store_options("mmap", "", opts, err) && !err.empty());
+-    PinnedArena empty_pa;
+-    empty_pa.advise_willneed(0, 4096);
+-    empty_pa.advise_willneed(UINT64_MAX, UINT64_MAX);
+-    std::printf("[PASS] expert_store_file_backed_arena (Windows option guard verified; mmap is Linux-only)\n");
+-#else
+     using namespace extensa;
+     namespace fs = std::filesystem;
+     std::string err;
+@@ -118,13 +103,15 @@ void test_expert_store_file_backed_arena() {
+     uint64_t fp = 0;
+     EXTENSA_ASSERT_MSG(expert_store_fingerprint(spec, fp, err), err.c_str());
+     const std::string store = (dir / ".extensa-expert-store.bin").string();
+-    EXTENSA_ASSERT(expert_store_default_path(dir.string(), fp) == store);
++    EXTENSA_ASSERT(fs::path(expert_store_default_path(dir.string(), fp)) == fs::path(store));
+     std::string why;
+     EXTENSA_ASSERT(!expert_store_is_valid(store, spec, fp, why));
+ 
+     // A partial file left by a dead build process is cleaned up; a valid store appears only after rename().
+     const std::string stale = store + ".tmp.999999999";
++#ifndef _WIN32  // stale-tmp cleanup needs a pid probe
+     { FILE* f = std::fopen(stale.c_str(), "wb"); EXTENSA_ASSERT(f != nullptr); std::fclose(f); }
++#endif
+     EXTENSA_ASSERT_MSG(expert_store_build(store, spec, fp, 3, err), err.c_str());
+     EXTENSA_ASSERT(!fs::exists(stale));
+     for (const auto& ent : fs::directory_iterator(dir)) {
+@@ -202,7 +189,6 @@ void test_expert_store_file_backed_arena() {
+     fs::remove_all(dir);
+     std::printf("[PASS] expert_store_file_backed_arena (%llu slots, build/validate/map/H2D parity)\n",
+                 static_cast<unsigned long long>(spec.num_slots));
+-#endif
+ }
+ 
+ 
+diff --git a/tests/test_qwen4_kernels.cpp b/tests/test_qwen4_kernels.cpp
+index 8408712..71bb707 100644
+--- a/tests/test_qwen4_kernels.cpp
++++ b/tests/test_qwen4_kernels.cpp
+@@ -3954,16 +3954,6 @@ void test_v08_b3_b7_vram_cache_parity() {
+             ofs.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
+         }
+         PinnedArena arena;
+-#ifdef _WIN32
+-        EXTENSA_ASSERT(!arena.init_file_backed(tmp_path.string(), 0ull, 65536ull, MapAdvice::Random, err));
+-        EXTENSA_ASSERT(err.find("not supported on Windows") != std::string::npos);
+-        EXTENSA_ASSERT(!arena.is_file_backed());
+-        err.clear();
+-        arena.release();
+-        std::error_code ec;
+-        fs::remove(tmp_path, ec);
+-        std::printf("[PASS] v08_b5_mmap_unsupported_windows\n");
+-#else
+         EXTENSA_ASSERT_MSG(arena.init_file_backed(tmp_path.string(), 0ull, 65536ull, MapAdvice::Random, err), err.c_str());
+         EXTENSA_ASSERT(arena.is_file_backed());
+         volatile uint8_t touch = arena.host_base()[0] ^ arena.host_base()[65535];
+@@ -3975,7 +3965,6 @@ void test_v08_b3_b7_vram_cache_parity() {
+         std::error_code ec;
+         fs::remove(tmp_path, ec);
+         std::printf("[PASS] v08_b5_mmap_mincore_dontneed\n");
+-#endif
+     }
+ 
+     VramArena arena;

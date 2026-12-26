@@ -1,0 +1,68 @@
+/* Theme des PDF de l'agent. Couleur : --accent (front matter "accent"). Format A4, imprime par Chrome. */
+:root { --accent: #1d4e6b; --encre: #1b2025; --gris: #5b656e; --trait: #d8dde1; --fond: #f3f5f6; }
+@page { size: A4; margin: 23mm 21mm 21mm; }
+* { box-sizing: border-box; }
+html { font: 10.2pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--encre); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+p, ul, ol, dl { margin: 0 0 .75em; }
+p, li { orphans: 3; widows: 3; text-wrap: pretty; }
+ul, ol { padding-left: 1.35em; } li { margin: .22em 0; } li::marker { color: var(--accent); }
+a { color: var(--accent); text-decoration: none; border-bottom: .5pt solid color-mix(in srgb, var(--accent) 35%, white); overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.22; break-after: avoid; text-wrap: balance; }
+h1 { font-size: 25pt; letter-spacing: -.01em; margin: 0 0 .3em; }
+h2 { font-size: 16pt; color: var(--accent); margin: 1.7em 0 .55em; }
+h3 { font-size: 12pt; margin: 1.35em 0 .4em; }
+h4 { font-size: 10.2pt; margin: 1.1em 0 .3em; }
+.contenu > h2:first-child { margin-top: 0; }
+
+/* en-tete simple, ou page de garde avec "cover: true" */
+.titre { border-bottom: 1.4pt solid var(--accent); padding-bottom: 5mm; margin-bottom: 8mm; }
+.titre .sous { font-size: 12.5pt; color: var(--gris); margin: 0; } .titre .infos { color: var(--gris); font-size: 9.4pt; margin: 3mm 0 0; }
+.garde { height: 250mm; display: flex; flex-direction: column; break-after: page; }
+.garde .bande { width: 26mm; height: 3mm; background: var(--accent); margin-bottom: 62mm; }
+.garde h1 { font-size: 36pt; line-height: 1.08; max-width: 150mm; margin-bottom: 6mm; }
+.garde .sous { font-size: 15pt; line-height: 1.4; color: var(--gris); max-width: 130mm; }
+.garde .infos { margin-top: auto; border-top: .6pt solid var(--trait); padding-top: 5mm; font-size: 10.5pt; }
+
+/* sommaire */
+.sommaire { break-after: page; } .sommaire.court { break-after: auto; margin-bottom: 9mm; }
+.sommaire h2 { margin-top: 0; }
+.sommaire a { display: flex; align-items: baseline; gap: 2mm; color: inherit; border: 0; padding: 1.4mm 0; }
+.sommaire a i { flex: 1; border-bottom: .6pt dotted #a9b2b9; } .sommaire a b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.sommaire .n1 { font-weight: 600; } .sommaire .n2 { padding-left: 6mm; color: var(--gris); font-size: 9.6pt; padding-top: .6mm; padding-bottom: .6mm; }
+
+/* tableaux : les titres se repetent en haut de chaque page */
+table { width: 100%; border-collapse: collapse; margin: .9em 0 1.4em; font-size: 9.3pt; line-height: 1.4; font-variant-numeric: tabular-nums; }
+thead { display: table-header-group; } tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; color: var(--accent); border-bottom: 1.2pt solid var(--accent); padding: .45em .7em; vertical-align: bottom; }
+td { border-bottom: .5pt solid var(--trait); padding: .5em .7em; vertical-align: top; }
+th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+.total td { border-top: 1.2pt solid var(--accent); border-bottom: 0; font-weight: 600; }
+
+pre, pre code { font-family: Consolas, "Courier New", monospace; }  /* pas Cascadia : police variable, mal integree aux PDF */
+
+/* encadres : !!! note "Titre" ; aussi warning, success */
+.admonition { background: var(--fond); border-radius: 1.6mm; padding: 4mm 5mm; margin: 1.1em 0 1.3em; break-inside: avoid; }
+.admonition > :last-child { margin-bottom: 0; } .admonition-title { font-weight: 600; color: var(--accent); margin-bottom: .3em; }
+.admonition.warning { background: #fdf3e4; } .admonition.warning .admonition-title { color: #8a4b08; }
+.admonition.success { background: #eaf5ee; } .admonition.success .admonition-title { color: #1f6b3b; }
+blockquote { margin: 1.1em 0; padding: 0 0 0 5mm; font-size: 11.4pt; color: var(--gris); border-left: 1.2pt solid var(--trait); }
+
+/* chiffres cles : <div class="chiffres"><div><b>24/28</b>exercices reussis</div>...</div> */
+.chiffres { display: flex; gap: 8mm; margin: 1.1em 0 1.5em; break-inside: avoid; }
+.chiffres > div { flex: 1; border-top: 1.4pt solid var(--accent); padding-top: 2.5mm; color: var(--gris); font-size: 9.2pt; line-height: 1.4; }
+.chiffres b { display: block; font-size: 20pt; line-height: 1.15; font-weight: 600; color: var(--encre); font-variant-numeric: tabular-nums; }
+.colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; } .colonnes > * { min-width: 0; }
+
+img, svg { max-width: 100%; height: auto; }
+figure { margin: 1.1em 0 1.4em; break-inside: avoid; } figure img { display: block; margin: 0 auto; max-height: 150mm; }
+figcaption { font-size: 8.8pt; color: var(--gris); margin-top: 2mm; }
+code { font: .95em Consolas, "Courier New", monospace; background: var(--fond); padding: .1em .32em; border-radius: .8mm; overflow-wrap: anywhere; }
+pre { background: var(--fond); border-radius: 1.6mm; padding: 3.5mm 4.5mm; margin: .9em 0 1.3em; font-size: 8.7pt; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; font-size: inherit; }
+math { font-family: "Cambria Math", math; font-size: 1.05em; } math[display=block] { margin: 1em 0; }
+.footnote { margin-top: 2.2em; font-size: 8.8pt; color: var(--gris); } .footnote hr { border: 0; border-top: .6pt solid var(--trait); width: 40mm; margin: 0 0 3mm; }
+.footnote-ref { border: 0; } .footnote-backref { display: none; } sup { line-height: 0; }
+hr { border: 0; border-top: .6pt solid var(--trait); margin: 2em 0; }
+.saut { break-before: page; }

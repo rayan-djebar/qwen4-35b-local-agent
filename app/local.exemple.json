@@ -1,0 +1,9 @@
+{
+  "comfyui": "C:\\IA-Local\\ComfyUI",
+  "skills": [
+    "my-skills"
+  ],
+  "skills_interdits": [
+    "word-in-the-name-of-a-private-skill"
+  ]
+}

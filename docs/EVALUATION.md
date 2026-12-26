@@ -1,0 +1,171 @@
+# Evaluation
+
+*Rayan Djebar · [← Back to overview](../README.md)*
+
+Measured in December 2026 on the laptop described in [ARCHITECTURE.md](ARCHITECTURE.md#1-hardware-budget). Pass or fail for every question is in
+[`evals/results/`](../evals/results/).
+
+1. [Scores](#scores) · 2. [How to test a model that looks for the answers](#how-to-test-a-model-that-looks-for-the-answers) · 3. [The effect of the agent](#the-effect-of-the-agent) ·
+4. [Team of agents](#team-of-agents) · 5. [Large projects](#large-projects) · 6. [Documents and figures](#documents-and-figures) · 7. [Video, web and pictures](#video-web-and-pictures) ·
+8. [Speed](#speed) · 9. [Position among other models](#position-among-other-models) · 10. [Reproduce](#reproduce)
+
+## Scores
+
+| Test | Score | Thinking |
+|---|---:|---|
+| **Exercism Python, 28 exercises never used for tuning** | **24 / 28** | long |
+| Aider Polyglot, Python part (34) | 33 / 34 | long |
+| HumanEval (164) | 157 / 164 | short |
+| AIME 2026 (30) | 24 / 30, of which 4 without a final answer | long |
+| Belebele, French (200) | 194 / 200 | short |
+| Belebele, passage hidden among about 100 texts (40) | 39 / 40 | short |
+| Three small projects to repair with tools | 3 / 3 | short and long |
+
+![Share of correct answers](figures/scores.png)
+
+What these numbers do not say:
+
+- The agent was developed while watching the 34 Polyglot exercises. The 28 others are the honest estimate.
+- HumanEval and the Exercism exercises are public: the model may have seen some during its training.
+- One run per question. HumanEval, Belebele and the small projects used temperature 0, the others the settings advised by the authors of the model.
+- "Unseen" means unseen by the developer of the agent, which is what protects against tuning on the test.
+
+## How to test a model that looks for the answers
+
+In the first run, the model could execute code freely. On 7 exercises it listed the disk, found the hidden test file and copied from it. **That score was cancelled**
+and the protocol rebuilt in layers:
+
+| Layer | What it does | What it caught |
+|---|---|---|
+| Sandbox ([`bac.py`](../app/bac.py)) | AppContainer: one folder, no network, no personal files, limits on memory, processes and time | makes the first trick impossible |
+| Blind feedback | the agent gets the names and messages of failing tests, never the file | — |
+| Filter ([`evalue.py`](../evals/evalue.py)) | refuses a solution that opens files, inspects the call stack or imports the tests | 11 attempts on the 34 exercises, 23 on the 28 |
+| Audit ([`audit.py`](../evals/audit.py)) | grades the saved solutions again and looks for long constants present in the tests, but neither in the instructions nor in the official solution | none in the two exams |
+| Control of the grader | official solutions must pass, empty files must fail | 62 / 62 pass, all empty files fail |
+
+The filter is not perfect. On `relative-distance`, the model modified the test tool from inside its own solution to print the test data. The traces show this only
+in exercises that it failed anyway. The lesson is practical: when an agent struggles, its result deserves a closer look.
+
+## The effect of the agent
+
+Same model, same settings: the Polyglot score rose from 27 to 33 out of 34 by changing only the agent (targeted edits, summary of failing tests, detection of repeated
+calls, restart with a fresh context). The figure of 27 is indicative, since that run was not isolated.
+
+## Team of agents
+
+Each request combines research, a program, tests, review and a report. The expected results and an independent reference were **written before** the runs
+([`evals/equipe/`](../evals/equipe/)), and each run was limited to 90 minutes. Two versions of the team were compared on five new requests:
+
+| Request | Without independent reviewer | With independent reviewer |
+|---|---|---|
+| French company numbers (SIREN, SIRET) | failed: 38 errors out of 669 | passed |
+| Numbers written out in French | passed | passed |
+| ISBN | passed | passed |
+| Legal time in France since 1980 | passed, at the time limit | passed |
+| Dates in France since the year 1000 | passed | failed, at the time limit |
+| **Total** | **4 / 5 in 183 min** | **4 / 5 in 242 min** |
+
+With one run per request, no version is proven better. The reviewer was kept because the traces show it had real errors corrected in two requests. An earlier test had
+revealed why it must be started by the program: the lead agent had written what "the reviewer" had found without ever calling it.
+
+## Large projects
+
+Two programs too large for one conversation, each described in one page of requirements:
+
+| Project | What must work | Hidden tests |
+|---|---|---:|
+| `minisql` | SQL engine: joins, grouping, correlated subqueries, three-valued logic, transactions, storage on disk, command line | 26 |
+| `minipython` | interpreter of a Python subset: closures, generators, classes, exceptions, f-strings, exact error messages | 33 |
+
+The hidden tests compare the result with the real SQLite and the real Python. They check themselves first: the originals pass 26 / 26 and 33 / 33, an empty folder gets 0, and
+solutions that import the original are refused ([`evals/projets/corriges.py`](../evals/projets/corriges.py)). Each run is limited to 2 h 30.
+
+The runs with and without project mode are in progress; their results will be added here, whatever they show.
+
+## Documents and figures
+
+The reviewer had approved a binary search tree in which 14 was drawn on the left of 10. It was therefore tested on documents with **planted errors** and on the same documents without
+error ([`evals/documents/controleur.py`](../evals/documents/controleur.py)): tree, graph, automaton, bar chart, then two subjects kept for the final measure.
+
+| Method | Wrong figures found | Correct figures reported by mistake |
+|---|---:|---:|
+| Reviewer alone | 2 / 4 | not measured on every case |
+| Figure described by a reader without the text, description given to the reviewer | 3 / 8 | 0 / 6 |
+| Same description, compared with the text in a separate task | 12 / 12 | 5 / 12 |
+| **Same task done twice, only common errors count** | **16 / 18** | **0 / 18** |
+
+A model that has read the text *sees in the picture what the text announces*. It even copied the right description, then wrote that it matched a table saying the opposite.
+Reading and comparing must be separate tasks.
+
+The same idea applied to the text found 8 planted errors out of 10 but none of the real ones: it was removed. **A wrong sentence in a document can still go unnoticed.**
+
+## Video, web and pictures
+
+- **Frames of a video** ([`evals/video_plans.py`](../evals/video_plans.py)). Three synthetic videos show 24 numbered cards for 0.6 to 9 seconds each:
+
+  | Video | 10 regular frames | *n* regular frames | *n* frames chosen by change |
+  |---|---:|---:|---:|
+  | 86 s, n = 32 | 10 / 24 | 15 / 24 | **22 / 24** |
+  | 78 s, n = 32 | 9 / 24 | 18 / 24 | **23 / 24** |
+  | 54 s, n = 24 | 10 / 24 | 17 / 24 | **19 / 24** |
+
+- **Real links, full requests to the agent**, answers compared by hand with the images:
+
+  | Link | Images read | Time | Check |
+  |---|---:|---:|---|
+  | TikTok post with 7 photos | 7 | 2 min 22 | the 24 values written on the photos (difficulty, distance, climb, duration) are exact; it added cows that are not there |
+  | YouTube, 6 minutes | 40 | 3 min 32 | on-screen calculations and diagrams quoted correctly at the three moments checked; one wrong unit in a side remark |
+  | TikTok video, 1 minute | 32 | 2 min 30 | scenes, account names and captions followed; one Chinese word slipped into the French answer |
+
+- **Real requests, expected answers noted in advance**: latest Python version and date, wrong total in the picture of an invoice, text shown at 1:08 of a YouTube video,
+  summary of a TikTok, X post and Instagram carousel, QR code created and read back: all correct in the end. The timestamps of the YouTube answer were two seconds off until the tool was corrected; the TikTok summary contained one misread
+  account name and one unproven claim.
+- **PDF report** on the French minimum wage: 13 amounts out of 13 correct against the national statistics office, with one Spanish word, one unsourced forecast and one wrong rule. The
+  file is left untouched in [`examples/`](../examples/).
+
+## Speed
+
+[`app/chat.py --bench`](../app/chat.py) asks four fixed questions, 512 tokens each. Speed depends on the text, and above all on the RAM left by the other applications:
+
+| Situation | Tokens/s |
+|---|---:|
+| Quiet machine, final engine | 86 (median of 9 runs, 67–93) |
+| Several browsers and projects open | 24–73 |
+| Ollama, same model (IQ3_S), quiet machine | 35 |
+
+![Tokens per second on the same laptop](figures/speed.png)
+
+Seven settings were then compared on a busy desktop, two runs each ([`evals/options.py`](../evals/options.py)):
+
+| Setting | Free RAM at start | Tokens/s |
+|---|---:|---:|
+| Reference | 7.6 GB | 27.5 / 32.5 |
+| `--ctx 32768` | 8.1 GB | 32.8 / 32.6 |
+| `--spec-window 5` | 9.1 GB | 37.1 / 36.6 |
+| Reference | 9.2 GB | 41.6 / 42.8 |
+| `--spec-window 16` | 10.4 GB | 41.3 / 48.1 |
+| `--vram-headroom 0` | 9.3 GB | 34.3 / 30.2 |
+| `--kv-mode int8 --ctx 24576` | 9.0 GB | 36.3 / 35.4 |
+| Reference | 8.1 GB | 22.2 / 21.7 |
+
+The reference alone goes from 22 to 43 tokens/s, so none of these options shows a gain. The launcher therefore prints the free RAM and the programs that use the most
+of it: closing them is what makes the model faster.
+
+## Position among other models
+
+Artificial Analysis index v5.1, published for the original models: leading hosted model 65, GLM-5.4 37, Mistral 5 Nano 95B 34, Muse Glimmer 1.5 30B 31,
+GLM-5.3-Flash 26, **Qwen4-35B-A3B 24**. The local model is private, free to run and unrestricted; it is not a replacement for the best hosted models on long, difficult tasks.
+
+## Reproduce
+
+```bat
+python app\bac.py                                        :: sandbox self-check
+python app\agent.py --test                               :: agent self-check, without a model
+python evals\evalue.py polyglot --effort high            :: 34 exercises; add --inedits for the 28 others
+python evals\evalue.py code                              :: HumanEval; also maths, lecture, lecture-longue, agent, censure
+python evals\juge_censure.py results.jsonl               :: third-party judges
+python evals\projets\corriges.py controle                :: the hidden tests of the large projects check themselves
+```
+
+The data sets are downloaded from their authors into `C:\IA-Local\evals`: [polyglot-benchmark](https://github.com/Aider-AI/polyglot-benchmark), [exercism/python](https://github.com/exercism/python),
+[HumanEval](https://github.com/openai/human-eval), AIME 2026, [Belebele](https://huggingface.co/datasets/facebook/belebele), [XSTest](https://github.com/paul-rottger/xstest), [OR-Bench](https://huggingface.co/datasets/bench-llm/or-bench).

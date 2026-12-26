@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>CV - Prénom Nom</title>
+<link rel="stylesheet" href="/_theme/theme.css">
+<style>
+:root { --accent: #7a2e3a; }
+@page { margin: 17mm 18mm 15mm; }
+html { font-size: 9.7pt; line-height: 1.48; }
+header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.4pt solid var(--accent); padding-bottom: 5mm; margin-bottom: 7mm; }
+header h1 { font-size: 27pt; margin: 0; } header .poste { font-size: 12.5pt; color: var(--accent); }
+header .contact { text-align: right; font-size: 9.2pt; color: var(--gris); }
+.grille { display: grid; grid-template-columns: 1fr 52mm; gap: 11mm; }
+h2 { font-size: 12.5pt; margin: 0 0 3mm; } section { margin-bottom: 7mm; }
+.poste-ligne { display: flex; justify-content: space-between; gap: 5mm; font-weight: 600; } .poste-ligne span:last-child { color: var(--gris); font-weight: 400; white-space: nowrap; }
+.lieu { color: var(--gris); margin-bottom: 1mm; } article { margin-bottom: 4.5mm; break-inside: avoid; } article ul { margin: 0; }
+aside p { margin-bottom: 2.4mm; } aside strong { display: block; }
+</style></head><body>
+<header><div><h1>Prénom Nom</h1><div class="poste">Développeur Python, étudiant en licence 3</div></div>
+<div class="contact">[téléphone]<br>[e-mail]<br>[ville]<br>[lien GitHub]</div></header>
+<div class="grille"><main>
+<section><p>Deux phrases : ce que vous savez faire, ce que vous cherchez, et à partir de quand.</p></section>
+<section><h2>Expérience</h2>
+<article><div class="poste-ligne"><span>Stagiaire développeur</span><span>avril – juin 2026</span></div><div class="lieu">[Entreprise], [ville]</div>
+<ul><li>Résultat concret, avec un chiffre : temps de calcul divisé par 3 sur l'import quotidien.</li><li>Ce que vous avez construit et avec quels outils.</li></ul></article>
+<article><div class="poste-ligne"><span>Tuteur en programmation</span><span>2025 – 2026</span></div><div class="lieu">[Université]</div>
+<ul><li>Séances hebdomadaires pour 12 étudiants de première année.</li></ul></article></section>
+<section><h2>Projets</h2>
+<article><div class="poste-ligne"><span>[Nom du projet]</span><span>2026</span></div>
+<ul><li>Le problème, votre solution, le résultat mesuré.</li></ul></article></section>
+</main><aside>
+<section><h2>Formation</h2><p><strong>Licence 3 informatique</strong>[Université], 2024 – 2027</p><p><strong>Baccalauréat général</strong>[Lycée], 2024</p></section>
+<section><h2>Compétences</h2><p><strong>Langages</strong>Python, C, SQL</p><p><strong>Outils</strong>Git, Linux, Docker</p></section>
+<section><h2>Langues</h2><p><strong>Français</strong>langue maternelle</p><p><strong>Anglais</strong>[niveau certifié]</p></section>
+</aside></div></body></html>
