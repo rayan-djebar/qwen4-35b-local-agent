@@ -20,8 +20,8 @@
 ![A small laptop holding a very large mechanical library](docs/figures/cover.png)
 
 The model weighs 61 GB on disk; the graphics card holds 8. This project makes them work together on native Windows, then turns the model
-into an agent that writes and tests code, searches the web, watches videos, draws pictures and produces PDF documents. Everything is measured with
-hidden tests, including what failed.
+into an agent that writes and tests code, searches the web, watches videos, draws pictures and produces PDF documents. Its abilities are
+measured, with hidden tests for the code, and what failed is reported too.
 
 | | Result | How it was measured |
 |---|---|---|
@@ -99,6 +99,17 @@ Untouched output of the agent, with its mistakes: a [course sheet on binary sear
 [CV built from notes](examples/cv.pdf), and this picture, requested for a lesson on the TCP handshake:
 
 <img src="examples/course-picture.png" alt="Two robots on circuit boards exchange a blue and a green sphere across a small bridge" width="620">
+
+## Topics covered
+
+| Area | Where in the code |
+|---|---|
+| Inference engine: memory mapping, working-set control, GPU sharing (C++ / CUDA, Win32) | [`engine/extensa-v0.8.1-windows-mmap.patch`](engine/extensa-v0.8.1-windows-mmap.patch) |
+| Model weights: safetensors format, grafting of tensors by byte range, quantized formats | [`engine/assemble_hybride.py`](engine/assemble_hybride.py), [`engine/plan.py`](engine/plan.py) |
+| Multi-agent orchestration, tool calling, context management | [`app/agent.py`](app/agent.py) |
+| Security: sandboxing of generated code, refusal of local network addresses, approval of plugins | [`app/bac.py`](app/bac.py), [`app/outils.py`](app/outils.py) |
+| Multimodal tools: video frames, transcription, picture generation, document control | [`app/outils.py`](app/outils.py), [`app/skills/`](app/skills/) |
+| Evaluation: hidden tests, contamination control, anti-cheating, tests of the judges, McNemar | [`evals/`](evals/), [`docs/EVALUATION.md`](docs/EVALUATION.md) |
 
 ## Install
 
