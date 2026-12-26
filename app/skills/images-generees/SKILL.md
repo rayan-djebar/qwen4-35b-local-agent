@@ -14,7 +14,7 @@ Call `make_image` yourself, without delegating. The words of the user decide:
 | The user asks for | Use |
 |---|---|
 | "génère une image", a picture, illustration, photo, poster, cover, mascot - **also when the subject is a course or an abstract notion** | `make_image`, with a scene that shows the idea |
-| "schéma", "diagramme", graph, tree, curve, circuit, map, labelled figure: something exact | code (coder: matplotlib or SVG), never the generator: it invents links and labels |
+| "schéma", "diagramme", graph, tree, curve, circuit, map, labelled figure: something exact | boxes and arrows: a Mermaid block printed with `make_pdf` (see the skill documents-pdf); computed from data: code (coder). Never the generator: it invents links and labels |
 | A picture where the user wants the names written | `make_image` for the scene without text, then the coder writes the titles and labels over it with Pillow |
 | Modify an image the user gave | `make_image` with `source` |
 | A short text inside the picture (1 to 5 words, no more) | write it between double quotes in the prompt, then read it letter by letter in the result |

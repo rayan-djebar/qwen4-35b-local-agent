@@ -5,12 +5,13 @@
 
 Ce qui vient d'Internet reste enferme : les bibliotheques installees et les scripts des skills ne tournent que dans le bac a sable
 (ni reseau, ni fichiers personnels). Un nouveau plugin, lui, tourne sur le PC : il faut l'accord de l'utilisateur."""
-import atexit, base64, contextlib, csv, ctypes, functools, glob, html, http.server, ipaddress, json, os, queue, re, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.parse, urllib.request
+import atexit, base64, contextlib, csv, ctypes, functools, glob, hashlib, html, http.server, ipaddress, json, os, queue, re, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.parse, urllib.request
 
 import bac
 
 ICI, DONNEES = os.path.dirname(os.path.abspath(__file__)), r"C:\IA-Local\agent"
 THEME = os.path.join(ICI, "skills", "documents-pdf")
+MERMAID = r"C:\IA-Local\bac\mermaid.js"
 PAQUETS, SKILLS_WEB = r"C:\IA-Local\bac\paquets", os.path.join(DONNEES, "skills")
 MAISON = os.path.expanduser("~")
 REGLAGES = {}  # propres a ce PC : dossier de ComfyUI, dossiers de skills, skills interdits (voir local.exemple.json)
@@ -361,6 +362,8 @@ def servir(dossier):
         def translate_path(self, path):
             if path == "/_theme/theme.css":
                 return os.path.join(THEME, "theme.css")
+            if path == "/_theme/mermaid.js":
+                return MERMAID
             return super().translate_path(path)
     serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Muet, directory=dossier))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
@@ -487,7 +490,7 @@ vrais = {serre(t) * n: t for t in TITRES for n in (1, 2)}
 d = pymupdf.open(SOURCE)
 d.set_toc([[n, vrais.get(serre(t), t), p] for n, t, p in d.get_toc()])
 d.saveIncr()
-print(json.dumps([[t, p] for _, t, p in d.get_toc()]))
+print(json.dumps([[[t, p] for _, t, p in d.get_toc()], len(d)]))
 """
 
 VOIR = """
@@ -495,7 +498,7 @@ import json, re, pymupdf
 d = pymupdf.open(SOURCE)
 choix = [int(x) - 1 for x in re.findall(r"\\d+", CHOIX)]
 choix = [n for n in (range(choix[0], choix[-1] + 1) if choix else range(len(d))) if 0 <= n < len(d)][:8]
-soucis = []
+soucis = ["a Mermaid diagram has a syntax error: " + m for m in re.findall(r"MERMAID ERROR: ([^\\n]*(?:\\n[^\\n]*){0,5})", "\\n".join(p.get_text() for p in d))]
 tailles, texte = {}, ""
 for page in d:
     for ligne in (l for bloc in page.get_text("dict")["blocks"] for l in bloc.get("lines", [])):
@@ -505,7 +508,7 @@ for page in d:
                 texte += bout["text"]
         texte += "\\n"
 corps = max(tailles, key=tailles.get, default=10)
-if not 8.8 <= corps <= 12:
+if tailles.get(corps, 0) > 500 and not 8.8 <= corps <= 12:  # sous 500 signes, ce sont surtout les textes des schemas
     soucis.append(f"the body text is {corps} pt: keep it between 9.5 and 11, and never enlarge it to fill a page, white space is fine")
 if m := re.search(r"\\*\\*|\\]\\(http|^#+ |\\|---", texte, re.M):
     soucis.append(f"raw Markdown is visible: {texte[max(0, m.start() - 20):m.end() + 20]!r}")
@@ -529,10 +532,15 @@ for n, page in enumerate(d):
 for n in choix:
     d[n].get_pixmap(dpi=90).save(f"_page{n + 1}.png")
 figures = []  # chaque image de la page, en grand : trop petite dans la page, elle est mal lue
-for n in choix:  # ponytail: un dessin vectoriel (SVG) n'est vu que dans la page ; page.cluster_drawings() si cela manque
-    for i, im in enumerate(d[n].get_image_info()):
-        cadre = pymupdf.Rect(im["bbox"]) & d[n].rect
-        if cadre.width > 120 and cadre.height > 60 and len(figures) < 6:
+for n in choix:  # ponytail: un SVG ecrit a la main n'est vu que dans la page ; les schemas Mermaid ont un fond #fefefe qui les signale
+    schemas = {tuple(round(v) for v in x["rect"]) for x in d[n].get_drawings() if x.get("fill") and all(abs(c - 254 / 255) < .001 for c in x["fill"])}
+    schemas = [c for c in sorted(schemas) if not any(o != c and pymupdf.Rect(o).contains(pymupdf.Rect(c) + (2, 2, -2, -2)) and (pymupdf.Rect(o).get_area(), o) > (pymupdf.Rect(c).get_area(), c) for o in schemas)]
+    petit = min((s["size"] for c in schemas for b in d[n].get_text("dict", clip=c)["blocks"] for l in b.get("lines", []) for s in l["spans"] if len(s["text"].strip()) > 2), default=9)
+    if petit < 7:
+        soucis.append(f"page {n + 1}: the text of a diagram is only {petit:.1f} pt because the diagram is too large for its place: keep fewer and shorter boxes (6 to 8), or change its direction (LR for a wide place, TD for a tall one)")
+    for i, cadre in enumerate([im["bbox"] for im in d[n].get_image_info()] + schemas):
+        cadre = pymupdf.Rect(cadre) & d[n].rect
+        if cadre.width > 120 and cadre.height > 60 and len(figures) < 6 and (i >= len(d[n].get_image_info()) or cadre.width < 3.6 * cadre.height):  # une image en bandeau est un decor
             figures.append([n, f"_figure{n + 1}_{i}.png"])
             d[n].get_pixmap(dpi=170, clip=cadre).save(figures[-1][1])
 print(json.dumps([len(d), choix, soucis, figures]))
@@ -566,6 +574,16 @@ def imprimer(adresse, sortie):
         raise ValueError("the browser did not make the PDF")
 
 
+def mermaid_present():
+    """Schemas a placement automatique : un seul fichier, telecharge une fois et verifie."""
+    if not os.path.exists(MERMAID):
+        code = telecharger_brut("https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js")
+        if hashlib.sha256(code).hexdigest() != "bf855332d909c8a5ec994c173e012110dea009ff1fc5d562cd736a76d4971bc5":
+            raise ValueError("mermaid: unexpected file")
+        with open(MERMAID, "wb") as f:
+            f.write(code)
+
+
 def faire_pdf(source, sortie, dossier, chemin):
     """Markdown (theme de skills/documents-pdf) ou HTML -> PDF, puis images des pages pour que le modele les controle."""
     if not all(os.path.isdir(os.path.join(PAQUETS, p)) for p in ("latex2mathml", "pymupdf", "spellchecker")):
@@ -573,6 +591,7 @@ def faire_pdf(source, sortie, dossier, chemin):
     rel, final = os.path.relpath(chemin(source), dossier), chemin(sortie if sortie.lower().endswith(".pdf") else sortie + ".pdf")
     if not os.path.exists(chemin(source)):
         raise ValueError("source file not found")
+    mermaid_present()
     os.makedirs(os.path.dirname(final), exist_ok=True)
     if os.path.exists(final):
         os.remove(final)
@@ -584,15 +603,20 @@ def faire_pdf(source, sortie, dossier, chemin):
             with open(os.path.join(THEME, "convertir.py"), encoding="utf-8") as f:
                 convertir = f.read()
             page = os.path.splitext(rel)[0] + "_mise_en_page.html"  # a cote de la source : les images relatives marchent
-            numeros = []
+            numeros, serre = [], 0
             try:
-                for _ in range(2):  # le 2e passage inscrit les numeros de page dans le sommaire
-                    sommaire, titres, remarques = json.loads(dans_le_bac(convertir, dossier, SOURCE=rel, SORTIE=page, PAGES=numeros).splitlines()[-1])
+                while True:  # un passage de plus pour les numeros de page du sommaire, puis pour tenir dans le nombre de pages demande
+                    sommaire, titres, remarques, limite = json.loads(dans_le_bac(convertir, dossier, SOURCE=rel, SORTIE=page, PAGES=numeros, SERRE=serre).splitlines()[-1])
                     imprimer(adresse(page), final)
-                    signets = json.loads(dans_le_bac(SIGNETS, dossier, SOURCE=os.path.relpath(final, dossier), TITRES=titres).splitlines()[-1])
-                    if numeros or not sommaire:
+                    signets, total = json.loads(dans_le_bac(SIGNETS, dossier, SOURCE=os.path.relpath(final, dossier), TITRES=titres).splitlines()[-1])
+                    if limite and total > limite and serre < 3:
+                        numeros, serre = [], serre + 1
+                    elif sommaire and not numeros:
+                        numeros = signets
+                    else:
                         break
-                    numeros = signets
+                if limite and total > limite:
+                    remarques.append(f"{total} pages although 'pages: {limite}' is asked, even with the tightest layout: remove text (a box, a list or a table), do not touch the layout")
             finally:
                 with contextlib.suppress(OSError):
                     os.remove(os.path.join(dossier, page))

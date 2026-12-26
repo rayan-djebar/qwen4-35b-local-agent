@@ -460,7 +460,7 @@ class Equipe:
                     effort = "low"  # la reflexion s'emballe : un tour en reflexion courte debloque la situation
                     continue
                 if role == "chef" and self.a_relire:  # lance par le programme : le chef oublie, ou transmet ses propres erreurs
-                    if controles == 3:
+                    if controles == (2 if self.pdfs else 3):  # un document : une correction controlee suffit
                         return m["content"] + "\n\n[Note du programme : le resultat a encore change apres le dernier controle independant.]"
                     controles, self.a_relire = controles + 1, False
                     msgs.append({"role": "user", "content": SUITE + self.agent("reviewer", CONTROLE + tache) + self.controler_figures()})

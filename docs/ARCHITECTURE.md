@@ -89,7 +89,8 @@ Its measured effect is in [EVALUATION.md](EVALUATION.md#large-projects).
 - **Video.** yt-dlp downloads the public video; captions come from the site or from Whisper on the CPU. One pass over 32 × 32 thumbnails measures how much the
   picture changes, then 16 to 48 frames are taken at equal steps of *change* instead of time, on the most stable instant of each step.
 - **Pictures.** Z-Image Turbo draws, FLUX.2 Klein edits, through ComfyUI started without a window. The model sees the result and can correct its prompt.
-- **PDF.** Markdown or HTML, a print theme, headless Chrome. Text size, empty pages, leftover Markdown and unknown words are measured by code.
+- **PDF.** Markdown or HTML, a print theme, headless Chrome. Text size, empty pages, leftover Markdown and unknown words are measured by code. Diagrams are Mermaid blocks:
+  the layout is automatic, and a syntax error goes back to the model. When the user asks for a number of pages, the program tightens the layout until it fits.
 - **Skills.** Short instruction files loaded when needed. Public ones are installed only from 500 installations up, and their scripts run in the sandbox.
 - **Plugins.** Any MCP server; adding one requires the user's approval.
 
@@ -108,4 +109,4 @@ to a private copy of Python; a job object that limits memory, processes and time
 | Other thread counts | no clear difference from 4 to 8; 12 is slower |
 | A larger model (95B, 2-bit) | free RAM below 0.5 GiB, stopped by the safety limit twice |
 | A second reading of the text of documents | 8 of 10 planted errors, but none of the real ones; removed |
-| Six engine options for speed (context, speculative window, VRAM margin, KV cache) | no gain shown: free RAM explains the differences, see [EVALUATION.md](EVALUATION.md#speed) |
+| Six engine options for speed (context, speculative window, VRAM margin, KV cache) | no gain shown: the reference alone varies more, mostly with free RAM, see [EVALUATION.md](EVALUATION.md#speed) |

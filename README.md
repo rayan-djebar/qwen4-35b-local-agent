@@ -42,7 +42,7 @@ measured, with hidden tests for the code, and what failed is reported too.
 | "What is the latest…" | Keyless web search with three services in relay, then a real browser when a page needs JavaScript |
 | "Explain this YouTube / TikTok / Instagram / X link" | Transcript (site captions or local Whisper) plus 16 to 48 frames chosen where the picture changes |
 | "Draw a picture for my course" | The model writes the prompt, frees the GPU, runs a local diffusion model, checks the picture and opens it |
-| "Make me a revision sheet as a PDF" | Markdown or HTML typeset by a print theme, then every page is read back as an image and its figures are checked blind |
+| "Make me a revision sheet as a PDF" | Sources read first, Markdown or HTML typeset by a print theme with automatic diagrams, then every page is read back as an image and its figures are checked blind |
 | Something it cannot do yet | It finds and installs a public skill, a Python package or, with the user's approval, a plugin (MCP) |
 
 ## How it works
@@ -95,7 +95,8 @@ Everything, including the experiments that brought nothing, is in [docs/EVALUATI
 
 ## Examples
 
-Untouched output of the agent, with its mistakes: a [course sheet on binary search trees](examples/abr.pdf), a [report on the French minimum wage](examples/smic.pdf), a
+Untouched output of the agent, with its mistakes: a [revision sheet on photosynthesis](examples/photosynthese.pdf) with its picture and diagram, a
+[course sheet on binary search trees](examples/abr.pdf), a [report on the French minimum wage](examples/smic.pdf), a
 [CV built from notes](examples/cv.pdf), and this picture, requested for a lesson on the TCP handshake:
 
 <img src="examples/course-picture.png" alt="Two robots on circuit boards exchange a blue and a green sphere across a small bridge" width="620">

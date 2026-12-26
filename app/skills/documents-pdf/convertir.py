@@ -1,4 +1,4 @@
-# Lance dans le bac a sable par outils.faire_pdf, avec SOURCE, SORTIE et PAGES deja definis. Markdown -> HTML mis en page.
+# Lance dans le bac a sable par outils.faire_pdf, avec SOURCE, SORTIE, PAGES (du sommaire) et SERRE (0 a 3 : place gagnee) deja definis. Markdown -> HTML mis en page.
 import html, json, re
 import markdown
 from latex2mathml.converter import convert
@@ -24,6 +24,11 @@ def formule(m):
     f = convert((m[1] or m[2]).strip(), display="block" if m[1] else "inline")
     formules.append(re.sub(r"((?<!<msub>)(?<!<msup>)<m[io]>(?:log|ln|exp|sin|cos|tan|max|min|det|dim)</m[io]>|<msu[bp]><m[io]>(?:log|sin|cos|tan)</m[io]>(?:<mrow>)?<mn>\d+</mn>(?:</mrow>)?</msu[bp]>)(?=<m[in]|<msu|<mfrac)", r'\1<mspace width="0.17em"/>', f))
     return f"zzformule{len(formules) - 1}zz"
+schemas = []
+def schema(m):
+    schemas.append(f'<figure class="schema"><pre class="mermaid">{html.escape(m[2])}</pre>' + (f"<figcaption>{html.escape(insecables(m[1].strip()), quote=False)}</figcaption>" if m[1].strip() else "") + "</figure>")
+    return f"zzschema{len(schemas) - 1}zz"
+texte = re.sub(r"^```mermaid[ \t]*([^\n]*)\n(.*?)^```[ \t]*$", schema, texte, flags=re.S | re.M)
 morceaux = re.split(r"(^```.*?^```|`[^`\n]+`)", texte, flags=re.S | re.M)  # rien n'est touche dans le code
 texte = "".join(x if i % 2 else insecables(re.sub(r"\$\$(.+?)\$\$|\$(?![\s\d.,]*\s)([^$\n]+?)(?<!\s)\$(?!\w)", formule, x, flags=re.S)) for i, x in enumerate(morceaux))
 
@@ -32,6 +37,7 @@ md = markdown.Markdown(extensions=["tables", "fenced_code", "codehilite", "toc",
                                           "substitutions": {"left-double-quote": "«&nbsp;", "right-double-quote": "&nbsp;»"} if francais else {}}})
 corps = md.convert(texte)
 corps = re.sub(r"zzformule(\d+)zz", lambda m: formules[int(m[1])], corps)
+corps = re.sub(r"<p>zzschema(\d+)zz</p>", lambda m: schemas[int(m[1])], corps)
 corps = re.sub(r"<p>(<math[^>]*display=\"block\".*?</math>)</p>", r"\1", corps, flags=re.S)
 corps = re.sub(r'<p>(<img [^>]*?alt="([^"]*)"[^>]*>)</p>', lambda m: f"<figure>{m[1]}" + (f"<figcaption>{m[2]}</figcaption>" if m[2] else "") + "</figure>", corps)
 
@@ -66,6 +72,12 @@ if oui("toc"):
     titre = "Contents" if meta.get("lang", "fr").startswith("en") else "Sommaire"
     sommaire = f'<nav class="sommaire{"" if len(lignes) > 14 else " court"}"><h2>{titre}</h2>{"".join(lignes)}</nav>'
 
+MERMAID = """<script src="/_theme/mermaid.js"></script><script>(async () => {
+const c = getComputedStyle(document.documentElement), v = n => c.getPropertyValue(n).trim();
+mermaid.initialize({startOnLoad: false, securityLevel: 'strict', theme: 'base', flowchart: {nodeSpacing: 28, rankSpacing: 30, padding: 9}, state: {nodeSpacing: 28, rankSpacing: 30}, fontFamily: 'Segoe UI, sans-serif', themeVariables: {fontFamily: 'Segoe UI, sans-serif', fontSize: '15px',
+  primaryColor: '#eef3f6', primaryBorderColor: v('--accent'), primaryTextColor: v('--encre'), lineColor: v('--gris'), secondaryColor: '#f6f4ee', tertiaryColor: '#f8fafb', clusterBkg: '#f8fafb', clusterBorder: v('--trait'), edgeLabelBackground: '#ffffff'}});
+for (const n of document.querySelectorAll('.mermaid')) try { await mermaid.run({nodes: [n]}) } catch (e) { n.textContent = 'MERMAID ERROR: ' + (e.message || e) }
+})()</script>"""
 css = lambda t: t.replace("\\", "").replace('"', "'").replace("<", "").replace("\n", " ")
 style = 'font: 8.4pt "Segoe UI", sans-serif; color: #5b656e;'
 pied = f'@page {{ @bottom-left {{ content: "{css(meta.get("footer", meta.get("title", "")))}"; {style} }} @bottom-right {{ content: counter(page) " / " counter(pages); {style} }} }}'
@@ -75,9 +87,16 @@ if oui("compact"):  # fiches : plus de contenu par page, sans descendre sous 9 p
     pied += "@page { margin: 14mm 15mm 15mm } html { font-size: 9.2pt; line-height: 1.42 } h1 { font-size: 19pt } h2 { font-size: 12.5pt; margin: 1.1em 0 .4em } h3 { font-size: 10.4pt; margin: .9em 0 .3em }"
     pied += "p, ul, ol { margin-bottom: .5em } pre { font-size: 8pt; line-height: 1.38; padding: 2.5mm 3.5mm; margin: .6em 0 .9em } table { font-size: 8.8pt; margin: .5em 0 .9em } td, th { padding: .32em .6em }"
     pied += ".titre { padding-bottom: 3mm; margin-bottom: 4mm } .admonition { padding: 2.5mm 4mm; margin: .7em 0 .9em } figure { margin: .6em 0 .8em } figure img { max-height: 70mm } .colonnes { gap: 7mm }"
+    pied += ".schema svg { max-height: 80mm }"
+if SERRE:  # le nombre de pages demande est depasse : images plus petites, puis blancs, puis marges et texte (jamais sous 9 points)
+    pied += f"figure img {{ max-height: {(0, 58, 48, 38)[SERRE]}mm }} figure img.bandeau {{ height: {(0, 36, 30, 26)[SERRE]}mm }} .schema svg {{ max-height: {(0, 74, 68, 62)[SERRE]}mm }} figure {{ margin: .4em 0 .6em }}"
+if SERRE > 1:
+    pied += "html { line-height: 1.34 } h2 { margin: .8em 0 .3em } p, ul, ol { margin-bottom: .35em } li { margin: .1em 0 } .admonition { padding: 1.8mm 3.5mm; margin: .5em 0 .6em } td, th { padding: .22em .6em }"
+if SERRE > 2:
+    pied += "@page { margin: 11mm 13mm 13mm } html { font-size: 9pt } pre { font-size: 7.6pt; line-height: 1.3 }"
 if re.fullmatch(r"#[0-9a-fA-F]{6}", meta.get("accent", "")):
     pied += f':root {{ --accent: {meta["accent"]} }}'
 open(SORTIE, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html lang="{e("lang") or "fr"}"><head><meta charset="utf-8"><title>{e("title")}</title>
 <link rel="stylesheet" href="/_theme/theme.css"><style>{HtmlFormatter(style="friendly").get_style_defs(".codehilite")} .codehilite, .codehilite pre {{ background: var(--fond) }} {pied}</style></head>
-<body>{tete}{sommaire}<main class="contenu">{corps}</main></body></html>""")
-print(json.dumps([bool(sommaire), [html.unescape(e("title")), "Sommaire", "Contents", *titres], remarques]))
+<body>{tete}{sommaire}<main class="contenu">{corps}</main>{MERMAID if schemas else ""}</body></html>""")
+print(json.dumps([bool(sommaire), [html.unescape(e("title")), "Sommaire", "Contents", *titres], remarques, int(meta.get("pages") or 0) if meta.get("pages", "0").isdigit() else 0]))

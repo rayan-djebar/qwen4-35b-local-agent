@@ -120,6 +120,16 @@ The same idea applied to the text found 8 planted errors out of 10 but none of t
 - **Real requests, expected answers noted in advance**: latest Python version and date, wrong total in the picture of an invoice, text shown at 1:08 of a YouTube video,
   summary of a TikTok, X post and Instagram carousel, QR code created and read back: all correct in the end. The timestamps of the YouTube answer were two seconds off until the tool was corrected; the TikTok summary contained one misread
   account name and one unproven claim.
+- **Revision sheet on photosynthesis**, two pages with a generated picture and an exact diagram, same request before and after three changes:
+
+  | | Before | After |
+  |---|---|---|
+  | Diagram | drawn by coordinates with matplotlib, overlapping labels, still being corrected after 29 edits | Mermaid block, readable, every arrow right |
+  | Facts | written from memory | sources read first; one misspelled word left ("clairière" for "claire") |
+  | Page limit | trial and error by the model | adjusted by the program in 6 seconds |
+  | Time, busy desktop | stopped unfinished after 47 min | 38 min, first complete version after about 9 |
+
+  An intermediate run, without the "sources first" rule, contained a wrongly balanced equation and protons pumped the wrong way. That is why the rule exists.
 - **PDF report** on the French minimum wage: 13 amounts out of 13 correct against the national statistics office, with one Spanish word, one unsourced forecast and one wrong rule. The
   file is left untouched in [`examples/`](../examples/).
 
@@ -148,8 +158,8 @@ Seven settings were then compared on a busy desktop, two runs each ([`evals/opti
 | `--kv-mode int8 --ctx 24576` | 9.0 GB | 36.3 / 35.4 |
 | Reference | 8.1 GB | 22.2 / 21.7 |
 
-The reference alone goes from 22 to 43 tokens/s, so none of these options shows a gain. The launcher therefore prints the free RAM and the programs that use the most
-of it: closing them is what makes the model faster.
+The reference alone goes from 22 to 43 tokens/s, so none of these options shows a gain. The results mostly follow the free RAM, although two
+runs at 8.1 GB differ by a third. The launcher therefore prints the free RAM and the programs that use the most of it.
 
 ## Position among other models
 
