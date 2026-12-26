@@ -109,7 +109,7 @@ Untouched output of the agent, with its mistakes: a [course sheet on binary sear
 | Multi-agent orchestration, tool calling, context management | [`app/agent.py`](app/agent.py) |
 | Security: sandboxing of generated code, refusal of local network addresses, approval of plugins | [`app/bac.py`](app/bac.py), [`app/outils.py`](app/outils.py) |
 | Multimodal tools: video frames, transcription, picture generation, document control | [`app/outils.py`](app/outils.py), [`app/skills/`](app/skills/) |
-| Evaluation: hidden tests, contamination control, anti-cheating, tests of the judges, McNemar | [`evals/`](evals/), [`docs/EVALUATION.md`](docs/EVALUATION.md) |
+| Evaluation: hidden tests, contamination control, anti-cheating, tests of the judges | [`evals/`](evals/), [`docs/EVALUATION.md`](docs/EVALUATION.md) |
 
 ## Install
 
