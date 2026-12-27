@@ -1,0 +1,18 @@
+{
+  "name": "ia-locale",
+  "version": "1.0.0",
+  "description": "Outils, skills, commandes et sous-agents de l'IA locale",
+  "contextFileName": "QWEN.md",
+  "commands": "commands",
+  "skills": "skills",
+  "agents": "agents",
+  "mcpServers": {
+    "outils": { "command": "python", "args": ["${extensionPath}${/}serveur_mcp.py"], "timeout": 1800000, "env": { "PYTHONUTF8": "1" } },
+    "browser": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--browser", "chrome", "--blocked-origins", "http://127.0.0.1:8087;http://localhost:8087"],
+      "timeout": 120000
+    },
+    "docs": { "httpUrl": "https://mcp.context7.com/mcp" }
+  }
+}

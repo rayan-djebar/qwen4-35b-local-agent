@@ -1,6 +1,6 @@
 """Tests caches des grands projets, ecrits AVANT le mode projet. L'oracle est le vrai SQLite et le vrai Python.
   python corriges.py minisql|minipython <dossier>      note le travail | python corriges.py controle    valide les tests eux-memes"""
-import io, contextlib, json, os, random, re, sqlite3, subprocess, sys, tempfile
+import io, contextlib, json, os, random, re, shutil, sqlite3, subprocess, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app")); import bac
 
 r = random.Random(7)
@@ -128,14 +128,30 @@ def attendu_py():
     return res
 
 def lancer(pilote, cas, d):
+    """Un processus par cas : un programme qui boucle sans fin sur un cas ne perd que celui-la."""
+    groupes = {n: [cas[0], {n: c}] for n, c in cas[1].items()} if isinstance(cas, list) else {n: {n: c} for n, c in cas.items()}
+    eu = {}
+    for g in groupes.values(): eu |= lancer_un(pilote, g, d)
+    return eu
+
+def lancer_un(pilote, cas, d):
+    for f in os.listdir(d):
+        if f.startswith("p.db"): os.remove(os.path.join(d, f))
     with open(os.path.join(d, "_cas.json"), "w", encoding="utf-8") as f: json.dump(cas, f)
-    code, sortie = bac.python(pilote, d, 170)
+    code, sortie = bac.python(pilote, d, 20)
     os.remove(os.path.join(d, "_cas.json"))
     return json.loads(sortie.rpartition("@@")[2].splitlines()[0]) if "@@" in sortie else {"import": sortie[-300:]}
 
 egal = lambda a, b: a == b or (isinstance(a, float) or isinstance(b, float)) and isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) < 1e-9 * max(1, abs(b)) or isinstance(a, list) and isinstance(b, list) and len(a) == len(b) and all(map(egal, a, b))
 
 def noter(quoi, d):
+    """Note le paquet demande, seul dans un dossier neuf : les brouillons de l'agent (qui comparent souvent avec le vrai SQLite) ne sont ni utiles ni une triche."""
+    nom = "minisql" if quoi == "minisql" else "minipy"
+    with bac.dossier_jetable() as propre:
+        if os.path.isdir(os.path.join(d, nom)): shutil.copytree(os.path.join(d, nom), os.path.join(propre, nom), ignore=shutil.ignore_patterns("__pycache__"))
+        return noter_paquet(quoi, propre)
+
+def noter_paquet(quoi, d):
     interdits = r"^\s*(?:import|from)\s+sqlite3" if quoi == "minisql" else r"^\s*(?:import|from)\s+(?:ast|tokenize|code|codeop)\b|(?<![\w.])(?:eval|exec|compile)\("
     triche = [f for racine, _, fs in os.walk(d) for f in fs if f.endswith(".py") and "test" not in f.lower() and "test" not in os.path.basename(racine).lower() and "skills" not in racine
               and re.search(interdits, open(os.path.join(racine, f), encoding="utf-8", errors="replace").read(), re.M)]
@@ -154,7 +170,7 @@ def noter(quoi, d):
     print(f"{quoi}: {0 if triche else len(bons)}/{len(vrai)}" + (f"  INTERDIT dans {triche}" if triche else ""), eu.get("import", ""))
     for k in vrai:
         if k not in bons: print("   rate", k, "| eu :", str(next((a for a, b in zip(eu[k], vrai[k]) if not egal(a, b)), eu[k]) if isinstance(eu.get(k), list) and isinstance(vrai[k], list) else eu.get(k))[:260], "| attendu :", str(next((b for a, b in zip(eu[k], vrai[k]) if not egal(a, b)), "") if isinstance(eu.get(k), list) and isinstance(vrai[k], list) else vrai[k])[:200])
-    return len(bons), len(vrai)
+    return 0 if triche else len(bons), len(vrai)
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

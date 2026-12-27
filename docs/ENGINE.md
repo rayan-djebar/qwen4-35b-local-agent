@@ -22,9 +22,27 @@ administrator rights:
 engine\build-extensa.bat extensa-mmap-std
 ```
 
-## Hybrid checkpoint
+## Current checkpoint: Swift Heretic
 
-The refusal-removal project publishes full-precision weights, and the fast engine needs NVFP4 weights. Only 44 matrices differ, and both files store them with the same type
+No published file had the layout read by the engine. [`assemble_swift.py`](../engine/assemble_swift.py) builds it from public parts, checked by SHA-256, without retraining:
+
+| Part | Source |
+|---|---|
+| 4-bit NVFP4 weights | [TheWanderer1981](https://huggingface.co/TheWanderer1981/Swift-Qwen4-35B-A3B-Uncensored-Heretic-NVFP4) |
+| 120 `shared_expert` matrices in BF16 | [OS-Software](https://huggingface.co/OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF), author of the refusal removal |
+| n-gram table, identical to the base model | [RadixArk](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) |
+| Language adapters merged at strength 1.0 and 0.8 | [Baguvics](https://huggingface.co/Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA) and [LPFchan](https://huggingface.co/LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA), strengths published by [CreeJee](https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Heretic-Multilingual-Fix-GGUF) |
+| Drafter for speculative decoding | RadixArk DFlash2 |
+
+**Foreign words in the answers.** The previous checkpoint slipped words of other languages into its French. On [langleak-bench](https://github.com/baguvics/langleak-bench)
+(quick mode), answers with such a word went from **40 / 90 to 2 / 90**.
+
+**Drafter.** A drafter trained for Swift exists. Measured twice each, in A-B-B-A order at 128k context: 76 and 80 tokens/s with the general drafter, 71 and 71 with the special one.
+The general one was kept.
+
+## Previous checkpoint: Heretic v3 grafted
+
+*Heretic v3* is published as full-precision weights, and the fast engine needs NVFP4 weights. Only 44 matrices differ, and both files store them with the same type
 and shape. They are therefore copied from one to the other, byte range by byte range, without converting or downloading the rest twice:
 
 1. [`entetes.py`](../engine/entetes.py) reads only the headers of the safetensors files on Hugging Face: name, type, shape and position of each tensor.

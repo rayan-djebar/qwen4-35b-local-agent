@@ -8,6 +8,7 @@ import argparse, contextlib, csv, gzip, io, json, os, re, shutil, subprocess, sy
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))  # place du code dans le depot public
 import bac
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(bac.__file__)), "ancien-agent"))
 from agent import Equipe
 
 DOSSIER = r"C:\IA-Local\evals"

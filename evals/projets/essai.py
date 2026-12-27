@@ -10,7 +10,7 @@ shutil.rmtree(d, ignore_errors=True); t = time.time()
 def limite():
     print("LIMITE DE TEMPS"); finir(); os._exit(0)
 def finir():
-    bons, total = corriges.noter(quoi, d)
+    bons, total = corriges.noter(quoi, d); sys.stdout.flush()
     with open(ICI + "/resultats.txt", "a", encoding="utf-8") as f: f.write(f"{mode} {quoi} {bons}/{total} {round((time.time() - t) / 60)} min\n")
 threading.Timer(9000, limite).start()
 print(agent.Equipe("http://127.0.0.1:8087", d, False).agent("chef", json.load(open(ICI + "/demandes.json", encoding="utf-8"))[quoi]), flush=True)

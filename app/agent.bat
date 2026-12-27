@@ -1,5 +1,6 @@
 @echo off
-rem Double-clic : demarre le modele s'il ne tourne pas, puis ouvre la conversation avec l'equipe d'agents.
+rem Double-clic : demarre le modele s'il ne tourne pas, puis ouvre Qwen Code dans C:\IA-Local\atelier.
+rem Pour travailler dans un projet : glisse son dossier sur cette icone.
 chcp 65001 >nul
 cd /d "%~dp0"
 set N=0
@@ -13,5 +14,9 @@ if %N% gtr 90 echo Le modele n'a pas demarre : ouvre lancer.bat pour lire l'erre
 ping -n 3 127.0.0.1 >nul
 curl -s -o NUL http://127.0.0.1:8087/health || goto attente
 :pret
-python agent.py %*
+if not exist C:\IA-Local\atelier mkdir C:\IA-Local\atelier
+if "%~1"=="" (cd /d C:\IA-Local\atelier) else (cd /d "%~1")
+rem MSYSTEM : Qwen Code se sert alors de bash (Git) et non de cmd.
+set MSYSTEM=MINGW64
+call qwen
 pause

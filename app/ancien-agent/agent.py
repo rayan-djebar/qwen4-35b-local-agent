@@ -9,6 +9,7 @@ Les commandes tournent dans un bac a sable (bac.py) : seulement --dossier, sans 
 """
 import argparse, datetime, gzip, html.parser, json, os, re, ssl, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, winreg
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # bac.py et outils.py sont dans le dossier du projet
 import bac, outils
 from outils import Interdit, Redirection, verifier_url
 
@@ -97,17 +98,22 @@ REPRISE = ("\n\nNote: a previous attempt ran out of steps and left the files as 
 PLANIFIER = ("You are the architect of this project. Do not write its code. Look at the existing files if there are any, then write PLAN.md: the modules with their role, the main data "
              "structures, the exact signatures through which the modules talk to each other, and for each hard point of the request the approach that handles it (think about the cases "
              "that would force a rewrite later). Choose a design that covers the WHOLE request from the start.\n"
-             "Then answer only with lines of two kinds. 3 to 7 lines 'STEP: ...', in building order, each one a part that can be coded and tested alone, naming its files and the points of the "
-             "request that it covers. Then 3 to 6 lines 'CHECK: ...', which share out ALL the points of the request, copied with their details, by area.\n\nRequest of the user:\n{}")
+             "Then answer only with lines of two kinds. 3 to 5 lines 'STEP: ...', in building order, naming their files and the points of the request that they cover. The first one goes through all "
+             "the layers: at its end, the simplest use shown in the request already works; each next one adds features to a program that works. Then 2 or 3 lines 'CHECK: ...', which share out ALL "
+             "the points of the request, copied with their details, by area.\n\nRequest of the user:\n{}")
 ETAPE = ("Request of the user, for the whole project:\n{}\n\nThe design is in PLAN.md: read it, and the existing files that you need. {}Your task is only this step: {}\n"
          "Write its complete code (no placeholder), and its tests in tests/test_*.py (unittest; the program runs `python -m unittest discover -s tests`). All the tests must pass at the end, old ones "
-         "included. If you must depart from PLAN.md, update it. End with a few lines: what exists now, and what the next steps must know.")
+         "included. Cover the whole step first; a rare detail that resists after a few tries (a last digit, an odd corner) is written in PLAN.md and left there. If you must depart from "
+         "PLAN.md, update it. End with a few lines: what exists now, and what the next steps must know.")
 EPROUVER = ("Request of the user, for the whole project:\n{}\n\nThe project is built; its design is in PLAN.md. You did not write it, and its own tests may miss errors. Your area: {}\n"
             "Take every point of this area. With the python tool, call the project the way the user will, on many varied cases: usual ones, combinations of two features, limits, "
             "errors. Work out each expected result from the real rules, never from what the project answers. Correct every real error at its root in the code, add a test for it in tests/, and "
             "run all the tests again. End with the list of what you tried and what you corrected.")
 ROUGE = "\n\nThe tests of the project fail at the moment. Find the root cause and correct the code (or the test, if it is the test that is wrong), without removing any test:\n{}"
 
+
+DUREE_PROJET = 7200  # secondes pour coder et eprouver ; sans budget, un arrondi au bit pres a occupe 2 h a lui seul (26/12)
+FIN_ETAPE = "The time of this task is over. In at most 3 calls, leave the files in a state that runs, then conclude with what works and what is missing."
 
 CONTROLE = ("You are the independent controller. You have not seen the team's discussions, and nobody told you what to expect. Below is the "
             "user's original request; the team's result is in the workspace. Do not read its code or its report yet.\n"
@@ -266,7 +272,7 @@ def chercher(question):
 class Equipe:
     def __init__(self, url, dossier, libre, effort="high", tours=40, contexte=60000, passes=3):
         self.url, self.dossier, self.libre = url, os.path.realpath(dossier), libre
-        self.effort, self.tours, self.contexte, self.passes = effort, tours, contexte, passes
+        self.effort, self.tours, self.contexte, self.passes, self.fin = effort, tours, contexte, passes, None
         self.reglages = {"temperature": 1.0, "top_p": 0.95, "top_k": 20}
         self.a_relire = False  # du code a change depuis le dernier controle independant
         self.pdfs = set()  # PDF crees depuis le dernier controle
@@ -348,7 +354,10 @@ class Equipe:
             if nom == "add_plugin":
                 return outils.ajouter_plugin(a["name"], a["target"])
             if nom == "build_project":
-                return self.projet(a.get("notes") or "")
+                try:
+                    return self.projet(a.get("notes") or "")
+                finally:
+                    self.fin = None  # une panne en route ne doit pas laisser le chef avec un temps ecoule
             if nom == "delegate":
                 role = a["role"].strip().lower()
                 if role not in ROLES or role == "chef":
@@ -405,14 +414,16 @@ class Equipe:
         etapes, zones = (re.findall(rf"^\W*{mot}\W*\s*(.+)", plan, re.M) for mot in ("STEP", "CHECK"))
         if not etapes:
             return "error: no plan, delegate the work instead. " + plan[:500]
-        taches, bilans = [(ETAPE, e) for e in etapes[:8]] + [(EPROUVER, z) for z in zones[:7]], []
+        taches, bilans = [(ETAPE, e) for e in etapes[:6]] + [(EPROUVER, z) for z in zones[:4]], []
+        limite, poids = time.time() + DUREE_PROJET, [2 if m is ETAPE else 1 for m, _ in taches]
         for n, (modele, quoi) in enumerate(taches, 1):
             print(f"\n[projet] {n}/{len(taches)} {'etape' if modele is ETAPE else 'epreuve'} : {quoi[:110]}", flush=True)
+            self.fin = time.time() + (limite - time.time()) * poids[n - 1] / sum(poids[n - 1:])  # le temps gagne sur une etape profite aux suivantes
             fait = f"Done before you:\n{chr(10).join(bilans[-3:])}\n" if bilans else ""
             tache = modele.format(demande, *([fait, quoi] if modele is ETAPE else [quoi]))
             bilans.append(f"- {quoi[:150]}: {self.agent('coder', tache)[-900:]}")
             for _ in range(2):
-                if not (rouge := self.essais()):
+                if not (rouge := self.essais()) or time.time() > self.fin:
                     break
                 print("  [projet] tests en echec, correction", flush=True)
                 self.agent("coder", tache + ROUGE.format(rouge))
@@ -433,7 +444,7 @@ class Equipe:
         """Un agent qui s'enlise repart avec un contexte neuf : les fichiers restent, les mauvaises pistes sont oubliees."""
         for n in range(self.passes):
             bilan = self.passe(role, tache + (REPRISE if n else ""), permis)
-            if not bilan.startswith("stopped:"):
+            if not bilan.startswith("stopped:") or self.fin and time.time() > self.fin:
                 break
         return bilan
 
@@ -447,8 +458,14 @@ class Equipe:
         schemas, effort = [OUTILS[n] for n in permis] + [s for s, _ in self.sup.values()], self.effort
         msgs = [{"role": "system", "content": consigne}, {"role": "user", "content": tache}]
         print(f"\n[{role}] {tache[:160]}", flush=True)
-        precedent, repetitions, controles, web = None, 0, 0, 0
+        precedent, repetitions, controles, web, reste = None, 0, 0, 0, None
         for _ in range(self.tours):
+            if self.fin and time.time() > self.fin:
+                if reste is None:
+                    msgs.append({"role": "user", "content": FIN_ETAPE})
+                reste = 4 if reste is None else reste - 1
+                if not reste:
+                    break
             self.alleger(msgs)
             m, fin = self.appel(msgs, schemas, effort)
             effort = self.effort
@@ -535,6 +552,10 @@ def auto_controle():
         e.appel = lambda m, *_: vues.append(m[1]["content"]) or (
             {"content": "fini"} if len(vues) == 2 else {"tool_calls": [{"id": "1", "function": {"name": "list_files", "arguments": "{}"}}]}, "")
         assert e.agent("coder", "t") == "fini" and vues == ["t", "t" + REPRISE]
+        e.tours, e.fin, vues = 40, time.time() - 1, []  # temps ecoule : un avertissement, quatre tours pour finir proprement, et pas de nouvelle passe
+        e.appel = lambda m, *_: vues.append(m[2]["content"]) or (boucle, "")
+        assert e.agent("coder", "t").startswith("stopped:") and vues == [FIN_ETAPE] * 4
+        e.fin = None
         e.tours, pixel = 3, "data:image/jpeg;base64," + "A" * 200_000
         e.utiliser = lambda *_: ("vue", [pixel])  # une image rendue par un outil arrive au modele, sans vider le contexte pour autant
         e.appel = lambda m, *_: ({"content": "image vue"} if isinstance(m[-1]["content"], list) and m[-1]["content"][1]["image_url"]["url"] == pixel

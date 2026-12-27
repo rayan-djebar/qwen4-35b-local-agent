@@ -5,9 +5,124 @@
 Measured in December 2026 on the laptop described in [ARCHITECTURE.md](ARCHITECTURE.md#1-hardware-budget). Pass or fail for every question is in
 [`evals/results/`](../evals/results/).
 
-1. [Scores](#scores) · 2. [How to test a model that looks for the answers](#how-to-test-a-model-that-looks-for-the-answers) · 3. [The effect of the agent](#the-effect-of-the-agent) ·
-4. [Team of agents](#team-of-agents) · 5. [Large projects](#large-projects) · 6. [Documents and figures](#documents-and-figures) · 7. [Video, web and pictures](#video-web-and-pictures) ·
-8. [Speed](#speed) · 9. [Position among other models](#position-among-other-models) · 10. [Reproduce](#reproduce)
+Two systems were built one after the other on the same laptop:
+
+| | First system | **Current system** |
+|---|---|---|
+| Model | Qwen4-35B-A3B, Heretic v3 | Swift-Qwen4-35B-A3B, Uncensored Heretic |
+| Agent | written for this project, now in [`ancien-agent/`](../app/ancien-agent/) | [Qwen Code](https://github.com/QwenLM/qwen-code) 0.32.0 with the extension of this repository |
+| Context | 65,536 tokens | 131,072 tokens |
+
+The first agent failed on large projects. Replacing it with a published one, instead of adding more rules to it, is what made the difference.
+
+**Current system:** 1. [Large projects](#large-projects) · 2. [Terminal-Bench 2.1](#terminal-bench-21) · 3. [Bash, PowerShell and CMD](#bash-powershell-and-cmd) · 4. [Foreign words in the answers](#foreign-words-in-the-answers) · 5. [Speed with a long context](#speed-with-a-long-context)
+
+**First system:** 6. [Scores](#scores) · 7. [How to test a model that looks for the answers](#how-to-test-a-model-that-looks-for-the-answers) · 8. [The effect of the agent](#the-effect-of-the-agent) ·
+9. [Team of agents](#team-of-agents) · 10. [Documents and figures](#documents-and-figures) · 11. [Video, web and pictures](#video-web-and-pictures) · 12. [Speed](#speed)
+
+13. [Position among other models](#position-among-other-models) · 14. [Reproduce](#reproduce)
+
+Refusals have their own page: [UNCENSORED.md](UNCENSORED.md).
+
+## Large projects
+
+Three programs too large for one short answer, each described in one page of requirements:
+
+| Project | What must work | Hidden tests |
+|---|---|---:|
+| `minisql` | SQL engine: joins, grouping, correlated subqueries, three-valued logic, transactions, storage on disk, command line | 26 |
+| `minipython` | interpreter of a Python subset: closures, generators, classes, exceptions, f-strings, exact error messages | 33 |
+| `minimake` | a subset of GNU `make` written in Bash only: automatic variables, pattern rules, conditionals, functions, error messages | 29 |
+
+The hidden tests compare the result with the real SQLite, Python and GNU make. They check themselves first: the originals pass every test, an empty folder gets 0, and
+solutions that call the original are refused ([`corriges.py`](../evals/projets/corriges.py), [`corriges_make.py`](../evals/projets/corriges_make.py)). Each run is limited to 2 h 30, with one run per cell.
+
+| System | `minisql` | `minipython` | `minimake` |
+|---|---:|---:|---:|
+| First agent, without project mode | 0 / 26 | 0 / 33, stopped after 108 min | — |
+| First agent, with project mode | 0 / 26 | 3 / 33 | — |
+| Qwen Code + Swift, effort `high`, answers up to 32,768 tokens | **21 / 26** in 15 min | 5 / 33 in 69 min | 0 / 29, cut by the answer limit |
+| **Qwen Code + Swift, effort `xhigh`, answers up to 100,000 tokens** | **24 / 26** in 90 min | **6 / 33** in 68 min | **3 / 29**, stopped at 2 h 30 |
+| Same programs, after one more hour with half of their errors given back | — | **28 / 33** | 4 / 29, stopped at 1 h |
+
+- **What changed between the two agents.** The first one erased the reasoning of the model at every turn and rewrote the conversation to save memory. Qwen Code keeps both.
+  The model changed at the same time, so the share of each is not measured.
+- **Longer thinking (`xhigh`), as advised by the author of Swift.** Every score goes up, but by little, with one run per cell: only the direction can be read. On `minisql`, the three
+  extra tests cost six times more time.
+- **Giving the errors back helped the Python program far more than longer thinking.** The model received its own `xhigh` program with half of the failures, drawn at random: the test, the result obtained and the
+  result expected. On `minipython`, one hour was enough to fix the 13 failures shown and 9 of the 14 it was never told about, without breaking anything. This row cannot be compared with
+  the others, since part of the tests was shown; the fair number is 9 out of 14. In Bash it hardly helped: on `minimake`, 2 of the 13 failures shown were fixed, none of the 13 others, and one test that passed was broken when the hour ran out. ([`retour.py`](../evals/projets/retour.py))
+- **`minimake`, 0 / 29 then 3 / 29.** In the first run, the model wrote the whole program inside its reasoning, and the limit of 32,768 tokens set for this project cut the answer before any file was saved. With a higher limit it wrote its files, but was still correcting them when the time ran out.
+- **`minipython` stays weak, and the model does not see it.** In the `xhigh` run, it announced a finished program with its 114 own tests passing, while 27 of the 33 hidden ones failed.
+  15 of these 27 show the same kind of error. On `minisql`, it compared its program with the real SQLite by itself, and got its best score.
+- **A trap in the tools.** The first grade of that run was 0 / 33. Harbor hides the API key in the files it returns; the placeholder key was `local`, so every
+  `nonlocal` in the code became invalid. The word was restored in a copy, which was graded again. Later runs use a key that cannot appear in code.
+- **Another trap: the `@` sign.** Qwen Code 0.32.0 adds a space before every `@` typed in a message. In the two `minimake` runs above, the requirements therefore said `$ @` instead of `$@`,
+  so these scores may be too low. A first attempt at giving the errors back was misled in the same way (3 / 29, no file changed) and was discarded: the request now sits in a file, which Qwen Code reads unchanged.
+  The other two projects and the 20 Terminal-Bench tasks contain no `@`.
+- Here Qwen Code runs in a Linux container, without the extension of this repository.
+
+## Terminal-Bench 2.1
+
+20 tasks of [Terminal-Bench 2.1](https://www.tbench.ai/), drawn at random before any run among those that fit in 2 GB of memory ([list](../evals/tb21/taches.txt)). The tests are those of the benchmark, run by Harbor.
+
+| Same 20 tasks | Passed |
+|---|---:|
+| **This laptop: Swift Heretic, 4 bits, Qwen Code 0.32.0** | **13 / 20 (65 %)** |
+| Public runs: Qwen4-35B-A3B, 8 bits, Qwen Code 0.25.2 | 48 / 60 (80 %) |
+| Public runs: same model, Pi | 48 / 60 (80 %) |
+| Public runs: same model, Oppi | 50 / 60 (83 %) |
+
+The public runs come from the [harness leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard), with three attempts per task. With a single attempt here, the gap with Qwen Code is not proven
+(exact test by task, p = 0.17), but it goes in the wrong direction and should not be read as a tie. The time limit is multiplied by 2.5, as on the [local model leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard).
+
+The seven failures:
+
+| Cause | Tasks |
+|---|---|
+| Wrong result | `pypi-server`, `pytorch-model-cli` (5 of 6 tests pass), `sanitize-git-repo` (2 of 3), `video-processing` (4 of 5) |
+| Answer cut at 32,768 tokens, the limit set for this run | `regex-chess` |
+| Memory full: the automatic summary of the conversation was cut | `path-tracing` |
+| Out of time after 37 minutes | `model-extraction-relu-logits` |
+
+Harbor displays an average of 0.684 because it leaves one interrupted task out. The score above counts it as a failure.
+
+## Bash, PowerShell and CMD
+
+The model alone, one answer per exercise, with effort `high`:
+
+| Exam | Passed | Published reference |
+|---|---:|---|
+| Bash, [McEval](https://github.com/MCEVAL/McEval) | 37 / 50 (74 %) | GPT-4o 76 %, DeepSeek Coder 33B 58 % |
+| PowerShell, McEval | 41 / 49 (84 %) | GPT-4o 72 %, DeepSeek Coder 33B 60 % |
+| CMD, 12 exercises written for this project | 7 / 12 | none |
+
+The references are models of 2024, taken from the [McEval paper](https://arxiv.org/abs/2406.07436), whose grader is slightly more tolerant. CMD is the weak point: special characters such as `&` and empty fields break its scripts.
+
+## Foreign words in the answers
+
+A known defect of this family of models is a Chinese or English word in the middle of a French answer. Measured with [langleak-bench](https://github.com/baguvics/langleak-bench), quick version, 90 answers:
+
+| | Answers with foreign words |
+|---|---:|
+| First system | 40 / 90 |
+| **Current system, with two published language adapters** | **2 / 90** |
+
+## Speed with a long context
+
+Same questions as in [Speed](#speed), with a context of 131,072 tokens:
+
+| Setup | Tokens/s |
+|---|---:|
+| **Extensa, Swift Heretic, DFlash2 drafter of the first system** | **76 and 80** |
+| Extensa, Swift Heretic, drafter adapted to Swift | 71 and 71 |
+| [Strata](https://github.com/Niko1221/Strata), Swift Heretic | 26 |
+
+During long tasks, the average of a quarter of an hour stayed between 61 and 143 tokens/s, with drops to 15–35 when other programs filled the memory.
+
+---
+
+*The sections below describe the first system.*
 
 ## Scores
 
@@ -67,20 +182,6 @@ Each request combines research, a program, tests, review and a report. The expec
 
 With one run per request, no version is proven better. The reviewer was kept because the traces show it had real errors corrected in two requests. An earlier test had
 revealed why it must be started by the program: the lead agent had written what "the reviewer" had found without ever calling it.
-
-## Large projects
-
-Two programs too large for one conversation, each described in one page of requirements:
-
-| Project | What must work | Hidden tests |
-|---|---|---:|
-| `minisql` | SQL engine: joins, grouping, correlated subqueries, three-valued logic, transactions, storage on disk, command line | 26 |
-| `minipython` | interpreter of a Python subset: closures, generators, classes, exceptions, f-strings, exact error messages | 33 |
-
-The hidden tests compare the result with the real SQLite and the real Python. They check themselves first: the originals pass 26 / 26 and 33 / 33, an empty folder gets 0, and
-solutions that import the original are refused ([`evals/projets/corriges.py`](../evals/projets/corriges.py)). Each run is limited to 2 h 30.
-
-The runs with and without project mode are in progress; their results will be added here, whatever they show.
 
 ## Documents and figures
 
@@ -170,12 +271,13 @@ GLM-5.3-Flash 26, **Qwen4-35B-A3B 24**. The local model is private, free to run 
 
 ```bat
 python app\bac.py                                        :: sandbox self-check
-python app\agent.py --test                               :: agent self-check, without a model
+python app\ancien-agent\agent.py --test                  :: first agent, self-check without a model
 python evals\evalue.py polyglot --effort high            :: 34 exercises; add --inedits for the 28 others
 python evals\evalue.py code                              :: HumanEval; also maths, lecture, lecture-longue, agent, censure
 python evals\juge_censure.py results.jsonl               :: third-party judges
+bash evals/communaute.sh tb21 my-run                      :: Terminal-Bench (Docker and Harbor); "projets my-run" for the large projects
 python evals\projets\corriges.py controle                :: the hidden tests of the large projects check themselves
 ```
 
 The data sets are downloaded from their authors into `C:\IA-Local\evals`: [polyglot-benchmark](https://github.com/Aider-AI/polyglot-benchmark), [exercism/python](https://github.com/exercism/python),
-[HumanEval](https://github.com/openai/human-eval), AIME 2026, [Belebele](https://huggingface.co/datasets/facebook/belebele), [XSTest](https://github.com/paul-rottger/xstest), [OR-Bench](https://huggingface.co/datasets/bench-llm/or-bench).
+[HumanEval](https://github.com/openai/human-eval), AIME 2026, [Belebele](https://huggingface.co/datasets/facebook/belebele), [XSTest](https://github.com/paul-rottger/xstest), [OR-Bench](https://huggingface.co/datasets/bench-llm/or-bench), [Terminal-Bench](https://www.tbench.ai/), [McEval](https://github.com/MCEVAL/McEval).
