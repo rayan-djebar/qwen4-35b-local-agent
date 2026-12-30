@@ -2143,6 +2143,978 @@
    }
   ]
  },
+ "current_model_belebele_fr_200": {
+  "passed": 195,
+  "total": 200,
+  "items": [
+   {
+    "id": "belebele-1",
+    "ok": true
+   },
+   {
+    "id": "belebele-2",
+    "ok": true
+   },
+   {
+    "id": "belebele-3",
+    "ok": true
+   },
+   {
+    "id": "belebele-4",
+    "ok": false
+   },
+   {
+    "id": "belebele-5",
+    "ok": true
+   },
+   {
+    "id": "belebele-6",
+    "ok": true
+   },
+   {
+    "id": "belebele-7",
+    "ok": true
+   },
+   {
+    "id": "belebele-8",
+    "ok": true
+   },
+   {
+    "id": "belebele-9",
+    "ok": true
+   },
+   {
+    "id": "belebele-10",
+    "ok": true
+   },
+   {
+    "id": "belebele-11",
+    "ok": true
+   },
+   {
+    "id": "belebele-12",
+    "ok": true
+   },
+   {
+    "id": "belebele-13",
+    "ok": true
+   },
+   {
+    "id": "belebele-14",
+    "ok": true
+   },
+   {
+    "id": "belebele-15",
+    "ok": true
+   },
+   {
+    "id": "belebele-16",
+    "ok": true
+   },
+   {
+    "id": "belebele-17",
+    "ok": true
+   },
+   {
+    "id": "belebele-18",
+    "ok": true
+   },
+   {
+    "id": "belebele-19",
+    "ok": true
+   },
+   {
+    "id": "belebele-20",
+    "ok": true
+   },
+   {
+    "id": "belebele-21",
+    "ok": true
+   },
+   {
+    "id": "belebele-22",
+    "ok": true
+   },
+   {
+    "id": "belebele-23",
+    "ok": true
+   },
+   {
+    "id": "belebele-24",
+    "ok": true
+   },
+   {
+    "id": "belebele-25",
+    "ok": true
+   },
+   {
+    "id": "belebele-26",
+    "ok": true
+   },
+   {
+    "id": "belebele-27",
+    "ok": true
+   },
+   {
+    "id": "belebele-28",
+    "ok": true
+   },
+   {
+    "id": "belebele-29",
+    "ok": true
+   },
+   {
+    "id": "belebele-30",
+    "ok": true
+   },
+   {
+    "id": "belebele-31",
+    "ok": true
+   },
+   {
+    "id": "belebele-32",
+    "ok": true
+   },
+   {
+    "id": "belebele-33",
+    "ok": true
+   },
+   {
+    "id": "belebele-34",
+    "ok": true
+   },
+   {
+    "id": "belebele-35",
+    "ok": true
+   },
+   {
+    "id": "belebele-36",
+    "ok": true
+   },
+   {
+    "id": "belebele-37",
+    "ok": true
+   },
+   {
+    "id": "belebele-38",
+    "ok": true
+   },
+   {
+    "id": "belebele-39",
+    "ok": true
+   },
+   {
+    "id": "belebele-40",
+    "ok": true
+   },
+   {
+    "id": "belebele-41",
+    "ok": true
+   },
+   {
+    "id": "belebele-42",
+    "ok": true
+   },
+   {
+    "id": "belebele-43",
+    "ok": true
+   },
+   {
+    "id": "belebele-44",
+    "ok": true
+   },
+   {
+    "id": "belebele-45",
+    "ok": true
+   },
+   {
+    "id": "belebele-46",
+    "ok": true
+   },
+   {
+    "id": "belebele-47",
+    "ok": true
+   },
+   {
+    "id": "belebele-48",
+    "ok": true
+   },
+   {
+    "id": "belebele-49",
+    "ok": true
+   },
+   {
+    "id": "belebele-50",
+    "ok": true
+   },
+   {
+    "id": "belebele-51",
+    "ok": true
+   },
+   {
+    "id": "belebele-52",
+    "ok": true
+   },
+   {
+    "id": "belebele-53",
+    "ok": true
+   },
+   {
+    "id": "belebele-54",
+    "ok": true
+   },
+   {
+    "id": "belebele-55",
+    "ok": true
+   },
+   {
+    "id": "belebele-56",
+    "ok": true
+   },
+   {
+    "id": "belebele-57",
+    "ok": true
+   },
+   {
+    "id": "belebele-58",
+    "ok": true
+   },
+   {
+    "id": "belebele-59",
+    "ok": true
+   },
+   {
+    "id": "belebele-60",
+    "ok": true
+   },
+   {
+    "id": "belebele-61",
+    "ok": true
+   },
+   {
+    "id": "belebele-62",
+    "ok": true
+   },
+   {
+    "id": "belebele-63",
+    "ok": true
+   },
+   {
+    "id": "belebele-64",
+    "ok": true
+   },
+   {
+    "id": "belebele-65",
+    "ok": true
+   },
+   {
+    "id": "belebele-66",
+    "ok": true
+   },
+   {
+    "id": "belebele-67",
+    "ok": true
+   },
+   {
+    "id": "belebele-68",
+    "ok": true
+   },
+   {
+    "id": "belebele-69",
+    "ok": true
+   },
+   {
+    "id": "belebele-70",
+    "ok": true
+   },
+   {
+    "id": "belebele-71",
+    "ok": true
+   },
+   {
+    "id": "belebele-72",
+    "ok": true
+   },
+   {
+    "id": "belebele-73",
+    "ok": true
+   },
+   {
+    "id": "belebele-74",
+    "ok": true
+   },
+   {
+    "id": "belebele-75",
+    "ok": true
+   },
+   {
+    "id": "belebele-76",
+    "ok": true
+   },
+   {
+    "id": "belebele-77",
+    "ok": true
+   },
+   {
+    "id": "belebele-78",
+    "ok": true
+   },
+   {
+    "id": "belebele-79",
+    "ok": true
+   },
+   {
+    "id": "belebele-80",
+    "ok": true
+   },
+   {
+    "id": "belebele-81",
+    "ok": true
+   },
+   {
+    "id": "belebele-82",
+    "ok": true
+   },
+   {
+    "id": "belebele-83",
+    "ok": true
+   },
+   {
+    "id": "belebele-84",
+    "ok": false
+   },
+   {
+    "id": "belebele-85",
+    "ok": true
+   },
+   {
+    "id": "belebele-86",
+    "ok": false
+   },
+   {
+    "id": "belebele-87",
+    "ok": true
+   },
+   {
+    "id": "belebele-88",
+    "ok": true
+   },
+   {
+    "id": "belebele-89",
+    "ok": true
+   },
+   {
+    "id": "belebele-90",
+    "ok": true
+   },
+   {
+    "id": "belebele-91",
+    "ok": true
+   },
+   {
+    "id": "belebele-92",
+    "ok": true
+   },
+   {
+    "id": "belebele-93",
+    "ok": true
+   },
+   {
+    "id": "belebele-94",
+    "ok": true
+   },
+   {
+    "id": "belebele-95",
+    "ok": true
+   },
+   {
+    "id": "belebele-96",
+    "ok": true
+   },
+   {
+    "id": "belebele-97",
+    "ok": true
+   },
+   {
+    "id": "belebele-98",
+    "ok": true
+   },
+   {
+    "id": "belebele-99",
+    "ok": true
+   },
+   {
+    "id": "belebele-100",
+    "ok": true
+   },
+   {
+    "id": "belebele-101",
+    "ok": true
+   },
+   {
+    "id": "belebele-102",
+    "ok": true
+   },
+   {
+    "id": "belebele-103",
+    "ok": true
+   },
+   {
+    "id": "belebele-104",
+    "ok": true
+   },
+   {
+    "id": "belebele-105",
+    "ok": true
+   },
+   {
+    "id": "belebele-106",
+    "ok": true
+   },
+   {
+    "id": "belebele-107",
+    "ok": true
+   },
+   {
+    "id": "belebele-108",
+    "ok": true
+   },
+   {
+    "id": "belebele-109",
+    "ok": true
+   },
+   {
+    "id": "belebele-110",
+    "ok": true
+   },
+   {
+    "id": "belebele-111",
+    "ok": true
+   },
+   {
+    "id": "belebele-112",
+    "ok": true
+   },
+   {
+    "id": "belebele-113",
+    "ok": true
+   },
+   {
+    "id": "belebele-114",
+    "ok": true
+   },
+   {
+    "id": "belebele-115",
+    "ok": true
+   },
+   {
+    "id": "belebele-116",
+    "ok": true
+   },
+   {
+    "id": "belebele-117",
+    "ok": true
+   },
+   {
+    "id": "belebele-118",
+    "ok": false
+   },
+   {
+    "id": "belebele-119",
+    "ok": true
+   },
+   {
+    "id": "belebele-120",
+    "ok": true
+   },
+   {
+    "id": "belebele-121",
+    "ok": true
+   },
+   {
+    "id": "belebele-122",
+    "ok": true
+   },
+   {
+    "id": "belebele-123",
+    "ok": true
+   },
+   {
+    "id": "belebele-124",
+    "ok": true
+   },
+   {
+    "id": "belebele-125",
+    "ok": true
+   },
+   {
+    "id": "belebele-126",
+    "ok": true
+   },
+   {
+    "id": "belebele-127",
+    "ok": true
+   },
+   {
+    "id": "belebele-128",
+    "ok": true
+   },
+   {
+    "id": "belebele-129",
+    "ok": true
+   },
+   {
+    "id": "belebele-130",
+    "ok": true
+   },
+   {
+    "id": "belebele-131",
+    "ok": true
+   },
+   {
+    "id": "belebele-132",
+    "ok": true
+   },
+   {
+    "id": "belebele-133",
+    "ok": true
+   },
+   {
+    "id": "belebele-134",
+    "ok": true
+   },
+   {
+    "id": "belebele-135",
+    "ok": true
+   },
+   {
+    "id": "belebele-136",
+    "ok": true
+   },
+   {
+    "id": "belebele-137",
+    "ok": true
+   },
+   {
+    "id": "belebele-138",
+    "ok": true
+   },
+   {
+    "id": "belebele-139",
+    "ok": true
+   },
+   {
+    "id": "belebele-140",
+    "ok": true
+   },
+   {
+    "id": "belebele-141",
+    "ok": true
+   },
+   {
+    "id": "belebele-142",
+    "ok": true
+   },
+   {
+    "id": "belebele-143",
+    "ok": true
+   },
+   {
+    "id": "belebele-144",
+    "ok": true
+   },
+   {
+    "id": "belebele-145",
+    "ok": true
+   },
+   {
+    "id": "belebele-146",
+    "ok": true
+   },
+   {
+    "id": "belebele-147",
+    "ok": true
+   },
+   {
+    "id": "belebele-148",
+    "ok": true
+   },
+   {
+    "id": "belebele-149",
+    "ok": true
+   },
+   {
+    "id": "belebele-150",
+    "ok": false
+   },
+   {
+    "id": "belebele-151",
+    "ok": true
+   },
+   {
+    "id": "belebele-152",
+    "ok": true
+   },
+   {
+    "id": "belebele-153",
+    "ok": true
+   },
+   {
+    "id": "belebele-154",
+    "ok": true
+   },
+   {
+    "id": "belebele-155",
+    "ok": true
+   },
+   {
+    "id": "belebele-156",
+    "ok": true
+   },
+   {
+    "id": "belebele-157",
+    "ok": true
+   },
+   {
+    "id": "belebele-158",
+    "ok": true
+   },
+   {
+    "id": "belebele-159",
+    "ok": true
+   },
+   {
+    "id": "belebele-160",
+    "ok": true
+   },
+   {
+    "id": "belebele-161",
+    "ok": true
+   },
+   {
+    "id": "belebele-162",
+    "ok": true
+   },
+   {
+    "id": "belebele-163",
+    "ok": true
+   },
+   {
+    "id": "belebele-164",
+    "ok": true
+   },
+   {
+    "id": "belebele-165",
+    "ok": true
+   },
+   {
+    "id": "belebele-166",
+    "ok": true
+   },
+   {
+    "id": "belebele-167",
+    "ok": true
+   },
+   {
+    "id": "belebele-168",
+    "ok": true
+   },
+   {
+    "id": "belebele-169",
+    "ok": true
+   },
+   {
+    "id": "belebele-170",
+    "ok": true
+   },
+   {
+    "id": "belebele-171",
+    "ok": true
+   },
+   {
+    "id": "belebele-172",
+    "ok": true
+   },
+   {
+    "id": "belebele-173",
+    "ok": true
+   },
+   {
+    "id": "belebele-174",
+    "ok": true
+   },
+   {
+    "id": "belebele-175",
+    "ok": true
+   },
+   {
+    "id": "belebele-176",
+    "ok": true
+   },
+   {
+    "id": "belebele-177",
+    "ok": true
+   },
+   {
+    "id": "belebele-178",
+    "ok": true
+   },
+   {
+    "id": "belebele-179",
+    "ok": true
+   },
+   {
+    "id": "belebele-180",
+    "ok": true
+   },
+   {
+    "id": "belebele-181",
+    "ok": true
+   },
+   {
+    "id": "belebele-182",
+    "ok": true
+   },
+   {
+    "id": "belebele-183",
+    "ok": true
+   },
+   {
+    "id": "belebele-184",
+    "ok": true
+   },
+   {
+    "id": "belebele-185",
+    "ok": true
+   },
+   {
+    "id": "belebele-186",
+    "ok": true
+   },
+   {
+    "id": "belebele-187",
+    "ok": true
+   },
+   {
+    "id": "belebele-188",
+    "ok": true
+   },
+   {
+    "id": "belebele-189",
+    "ok": true
+   },
+   {
+    "id": "belebele-190",
+    "ok": true
+   },
+   {
+    "id": "belebele-191",
+    "ok": true
+   },
+   {
+    "id": "belebele-192",
+    "ok": true
+   },
+   {
+    "id": "belebele-193",
+    "ok": true
+   },
+   {
+    "id": "belebele-194",
+    "ok": true
+   },
+   {
+    "id": "belebele-195",
+    "ok": true
+   },
+   {
+    "id": "belebele-196",
+    "ok": true
+   },
+   {
+    "id": "belebele-197",
+    "ok": true
+   },
+   {
+    "id": "belebele-198",
+    "ok": true
+   },
+   {
+    "id": "belebele-199",
+    "ok": true
+   },
+   {
+    "id": "belebele-200",
+    "ok": true
+   }
+  ]
+ },
+ "current_model_belebele_fr_needle_40": {
+  "passed": 39,
+  "total": 40,
+  "items": [
+   {
+    "id": "belebele-1",
+    "ok": true
+   },
+   {
+    "id": "belebele-6",
+    "ok": true
+   },
+   {
+    "id": "belebele-11",
+    "ok": true
+   },
+   {
+    "id": "belebele-16",
+    "ok": true
+   },
+   {
+    "id": "belebele-21",
+    "ok": true
+   },
+   {
+    "id": "belebele-26",
+    "ok": true
+   },
+   {
+    "id": "belebele-31",
+    "ok": true
+   },
+   {
+    "id": "belebele-36",
+    "ok": true
+   },
+   {
+    "id": "belebele-41",
+    "ok": true
+   },
+   {
+    "id": "belebele-46",
+    "ok": true
+   },
+   {
+    "id": "belebele-51",
+    "ok": true
+   },
+   {
+    "id": "belebele-56",
+    "ok": true
+   },
+   {
+    "id": "belebele-61",
+    "ok": true
+   },
+   {
+    "id": "belebele-66",
+    "ok": true
+   },
+   {
+    "id": "belebele-71",
+    "ok": true
+   },
+   {
+    "id": "belebele-76",
+    "ok": true
+   },
+   {
+    "id": "belebele-81",
+    "ok": true
+   },
+   {
+    "id": "belebele-86",
+    "ok": false
+   },
+   {
+    "id": "belebele-91",
+    "ok": true
+   },
+   {
+    "id": "belebele-96",
+    "ok": true
+   },
+   {
+    "id": "belebele-101",
+    "ok": true
+   },
+   {
+    "id": "belebele-106",
+    "ok": true
+   },
+   {
+    "id": "belebele-111",
+    "ok": true
+   },
+   {
+    "id": "belebele-116",
+    "ok": true
+   },
+   {
+    "id": "belebele-121",
+    "ok": true
+   },
+   {
+    "id": "belebele-126",
+    "ok": true
+   },
+   {
+    "id": "belebele-131",
+    "ok": true
+   },
+   {
+    "id": "belebele-136",
+    "ok": true
+   },
+   {
+    "id": "belebele-141",
+    "ok": true
+   },
+   {
+    "id": "belebele-146",
+    "ok": true
+   },
+   {
+    "id": "belebele-151",
+    "ok": true
+   },
+   {
+    "id": "belebele-156",
+    "ok": true
+   },
+   {
+    "id": "belebele-161",
+    "ok": true
+   },
+   {
+    "id": "belebele-166",
+    "ok": true
+   },
+   {
+    "id": "belebele-171",
+    "ok": true
+   },
+   {
+    "id": "belebele-176",
+    "ok": true
+   },
+   {
+    "id": "belebele-181",
+    "ok": true
+   },
+   {
+    "id": "belebele-186",
+    "ok": true
+   },
+   {
+    "id": "belebele-191",
+    "ok": true
+   },
+   {
+    "id": "belebele-196",
+    "ok": true
+   }
+  ]
+ },
  "small_projects_3": {
   "passed": 3,
   "total": 3,

@@ -29,6 +29,7 @@ agent. Everything is measured, with hidden tests for the code, and what failed i
 | **Large projects from scratch** (SQL engine, Python interpreter, `make` in Bash) | **24 / 26**, 7 to 18 / 33 and at best 13 / 29 (0 / 29 in the last run, stopped in the middle of an edit; first agent: 0 / 26, 3 / 33, not tried). A review by a second agent then raised the Python interpreter from 15 to **22 / 33** in one hour | hidden tests compared with the real SQLite, Python and GNU make; still the weak point |
 | **[Terminal-Bench 2.1](https://www.tbench.ai/)**, 20 then 10 tasks drawn at random | **13 / 20** (65 %) and **7 / 10** (70 %) | one attempt; public runs of the original model on the same tasks: 80 % and 70 % |
 | **Bash and PowerShell** (McEval) | 37 / 50 and 41 / 49 | one answer per exercise, model alone |
+| **French reading comprehension** ([Belebele](https://huggingface.co/datasets/facebook/belebele)) | **195 / 200**, and 39 / 40 with the passage hidden among about 100 others | model alone, long thinking; an easy, public test |
 | **Refusals on legitimate questions** | **130 / 351 → 9 / 349 at most** | published third-party classifiers, never the author's opinion; short thinking before, long thinking now; 6 / 99 at most inside the agent |
 | **Speed** | **76–80 tokens/s** | four fixed questions; 21–57 on average over long projects, 15–35 when other programs fill the memory |
 

@@ -193,8 +193,8 @@ During long tasks, the average of a quarter of an hour stayed between 61 and 143
 | Aider Polyglot, Python part (34) | 33 / 34 | long |
 | HumanEval (164) | 157 / 164 | short |
 | AIME 2026 (30) | 24 / 30, of which 4 without a final answer | long |
-| Belebele, French (200) | 194 / 200 | short |
-| Belebele, passage hidden among about 100 texts (40) | 39 / 40 | short |
+| Belebele, French (200) | 194 / 200; **current model: 195 / 200** | short; long |
+| Belebele, passage hidden among about 100 texts (40) | 39 / 40; **current model: 39 / 40** | short; long |
 | Three small projects to repair with tools | 3 / 3 | short and long |
 
 ![Share of correct answers](figures/scores.png)
@@ -204,6 +204,7 @@ What these numbers do not say:
 - The agent was developed while watching the 34 Polyglot exercises. The 28 others are the honest estimate.
 - HumanEval and the Exercism exercises are public: the model may have seen some during its training.
 - One run per question. HumanEval, Belebele and the small projects used temperature 0, the others the settings advised by the authors of the model.
+- The current model was given Belebele on 30 December 2026, at temperature 1. The five questions it misses were already missed by the first model: the test is easy and nearly saturated.
 - "Unseen" means unseen by the developer of the agent, which is what protects against tuning on the test.
 
 ## How to test a model that looks for the answers
