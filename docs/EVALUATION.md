@@ -51,6 +51,7 @@ solutions that call the original are refused ([`corriges.py`](../evals/projets/c
 | + method with a check, version 2 (outside cases requested) | — | 9 / 33, stopped at 2 h 30 | 11 / 29, stopped at 2 h 30 |
 | + method with a check, version 3 (real files downloaded first) | — | 15 / 33 in 125 min | 8 / 29, stopped at 2 h 30 |
 | Version 3 programs, after one hour of review by a second agent | — | **22 / 33** | 8 / 29, report delivered too late |
+| **Final method: version 1 + review rounds** | — | — | 0 / 29, stopped at 3 h 30 in the middle of an edit; **8 / 29** for its last commit |
 
 - **What changed between the two agents.** The first one erased the reasoning of the model at every turn and rewrote the conversation to save memory. Qwen Code keeps both.
   The model changed at the same time, so the share of each is not measured.
@@ -64,6 +65,9 @@ solutions that call the original are refused ([`corriges.py`](../evals/projets/c
   The first agent fixed ten of them in 14 minutes: 15 → 22 out of 33, the best score obtained without showing any failure of the hidden tests. On `minimake`, the reviewer proved 19 problems, but took 50 of the 60 minutes, so nothing
   could be fixed. It now reports as soon as ten problems are proven. ([`relecture.py`](../evals/projets/relecture.py))
 - **The final method** is version 1, the shortest and best rated, plus these reviews. The final check ([`controle-fin.sh`](../app/bac-a-sable/controle-fin.sh)) refuses to end until a reviewer has passed after the last change, four times at most.
+- **The one full run of the final method, on `minimake`, was disappointing.** At the limit of 3 h 30, the agent was editing a file and left a syntax error in it, hence 0 / 29. Its commits scored 4 / 29 before the first review (1 h 52), then 8 / 29 once the 26 remarks
+  of that review were handled (3 h 05). The review helped again, but the program started lower than the one of version 1 (13 / 29), written with the same initial instructions. Its 76 check cases all passed: none covered the common form `all: ; @echo`.
+  These runs do not prove that the final method is the best one. `projet.bat` itself has no time limit.
 - **Giving the errors back helped the Python program far more than longer thinking.** The model received its own `xhigh` program with half of the failures, drawn at random: the test, the result obtained and the
   result expected. On `minipython`, one hour was enough to fix the 13 failures shown and 9 of the 14 it was never told about, without breaking anything. This row cannot be compared with
   the others, since part of the tests was shown; the fair number is 9 out of 14. In Bash it hardly helped: on `minimake`, 2 of the 13 failures shown were fixed, none of the 13 others, and one test that passed was broken when the hour ran out. ([`retour.py`](../evals/projets/retour.py))

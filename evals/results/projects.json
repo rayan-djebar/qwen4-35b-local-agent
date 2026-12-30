@@ -72,6 +72,41 @@
    "projet_c"
   ]
  },
+ "swift-high262-minimake-controle4": {
+  "passed": 0,
+  "total": 29,
+  "failed": [
+   "simple",
+   "dates",
+   "variables",
+   "substitution",
+   "fonctions_mots",
+   "fonctions_noms",
+   "fonctions_controle",
+   "info_erreur",
+   "conditions",
+   "motif",
+   "motif_chemin",
+   "motif_statique",
+   "automatiques",
+   "phony",
+   "prefixes",
+   "erreurs",
+   "pas_de_regle",
+   "syntaxe",
+   "options_n_B",
+   "continuation",
+   "cible_variables",
+   "define",
+   "include",
+   "export",
+   "sous_make",
+   "fichiers",
+   "cibles_multiples",
+   "parallele",
+   "projet_c"
+  ]
+ },
  "swift-high262-minimake-relecture": {
   "passed": 8,
   "total": 29,
