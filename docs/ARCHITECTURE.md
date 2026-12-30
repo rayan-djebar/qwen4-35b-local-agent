@@ -130,4 +130,4 @@ to a private copy of Python; a job object that limits memory, processes and time
 | Other thread counts | no clear difference from 4 to 8; 12 is slower |
 | A larger model (95B, 2-bit) | free RAM below 0.5 GiB, stopped by the safety limit twice |
 | A second reading of the text of documents | 8 of 10 planted errors, but none of the real ones; removed |
-| Six engine options for speed (context, speculative window, VRAM margin, KV cache) | no gain shown: the reference alone varies more, mostly with free RAM, see [EVALUATION.md](EVALUATION.md#speed) |
+| Six engine options for speed (context, speculative window, VRAM margin, KV cache) | no gain shown: the reference alone varies more, mostly with free RAM, see [FIRST_AGENT.md](FIRST_AGENT.md#speed) |

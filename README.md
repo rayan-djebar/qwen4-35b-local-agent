@@ -2,167 +2,100 @@
 
 # Qwen4-35B Local Agent
 
-**An uncensored 35-billion-parameter model that codes, searches, watches videos and writes documents, running entirely on a laptop with an 8 GB GPU**
+**A 35-billion-parameter AI coding agent that runs entirely on a laptop with an 8 GB GPU**
 
-[Architecture](docs/ARCHITECTURE.md) · [Engine](docs/ENGINE.md) · [Evaluation](docs/EVALUATION.md) · [Refusal removal](docs/UNCENSORED.md) · [Examples](examples/)
+![Windows 11](https://img.shields.io/badge/Windows_11-native,_no_WSL-0078d4)
+![GPU](https://img.shields.io/badge/RTX_5060_Laptop-8_GB-76b900)
+![Engine](https://img.shields.io/badge/engine-C++_/_CUDA-orange)
+![Agent](https://img.shields.io/badge/agent-Python_/_MCP-3776ab)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-![model](https://img.shields.io/badge/model-Swift--Qwen4--35B--A3B_(MoE)-blue)
-![GPU](https://img.shields.io/badge/GPU-RTX_5060_Laptop_8_GB-76b900)
-![OS](https://img.shields.io/badge/Windows_11-native,_no_WSL-0078d4)
-![engine](https://img.shields.io/badge/engine-C++_/_CUDA_patch-orange)
-![agent](https://img.shields.io/badge/agent-Qwen_Code_+_extension-3776ab)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
-
-*Rayan Djebar — 2026*
+[Architecture](docs/ARCHITECTURE.md) · [Engine](docs/ENGINE.md) · [Evaluation](docs/EVALUATION.md) · [Refusal removal](docs/UNCENSORED.md) · [Install](docs/INSTALL.md)
 
 </div>
 
-![A small laptop holding a very large mechanical library](docs/figures/cover.png)
+The model weighs 61 GB; the graphics card holds 8. A patched inference engine spreads it over the GPU, the RAM and the SSD and writes **76–80 tokens per second**, with no cloud model behind it.
+The agent on top of it writes and tests programs, searches the web, reads videos and lays out documents.
 
-The model weighs 61 GB on disk; the graphics card holds 8. This project makes them work together on native Windows, then gives the model the tools of a real coding
-agent. Everything is measured, with hidden tests for the code, and what failed is reported too.
+## Results
 
-| | Result | How it was measured |
-|---|---|---|
-| **Rebuilding a real Python library** from its documentation ([NL2RepoBench](https://github.com/multimodal-art-projection/NL2RepoBench)) | **104 / 122** (`pytestify`, easy) and 38 / 124 (`tenacity`, medium) | the original tests of the library; two projects drawn at random |
-| **Web research** | **40 / 40** single facts, **18 / 20** questions with several sources | SimpleQA Verified and FRAMES; 1 / 40 and 8 / 20 without the web. For one single fact, the search returned a page holding the answer of the test |
-| **Large projects from scratch** (SQL engine, Python interpreter, `make` in Bash) | **24 / 26**, 7 to 18 / 33 and at best 13 / 29 (0 / 29 in the last run, stopped in the middle of an edit; first agent: 0 / 26, 3 / 33, not tried). A review by a second agent then raised the Python interpreter from 15 to **22 / 33** in one hour | hidden tests compared with the real SQLite, Python and GNU make; still the weak point |
-| **[Terminal-Bench 2.1](https://www.tbench.ai/)**, 20 then 10 tasks drawn at random | **13 / 20** (65 %) and **7 / 10** (70 %) | one attempt; public runs of the original model on the same tasks: 80 % and 70 % |
-| **Bash and PowerShell** (McEval) | 37 / 50 and 41 / 49 | one answer per exercise, model alone |
-| **French reading comprehension** ([Belebele](https://huggingface.co/datasets/facebook/belebele)) | **195 / 200**, and 39 / 40 with the passage hidden among about 100 others | model alone, long thinking; an easy, public test |
-| **Refusals on legitimate questions** | **130 / 351 → 9 / 349 at most** | published third-party classifiers, never the author's opinion; short thinking before, long thinking now; 6 / 99 at most inside the agent |
-| **Speed** | **76–80 tokens/s** | four fixed questions; 21–57 on average over long projects, 15–35 when other programs fill the memory |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/results-dark.png">
+  <img alt="Share of tests passed: Mini SQL 24/26, pytestify 104/122, PowerShell 41/49, Bash 37/50, Terminal-Bench 20/30, Mini Python 22/33, CMD 7/12, Mini make 13/29, tenacity 38/124" src="docs/figures/results.png">
+</picture>
 
-An earlier version, with an agent written for this project, solved 24 of 28 unseen Exercism exercises but none of the large projects. Both versions are described in
-[docs/EVALUATION.md](docs/EVALUATION.md).
+| | This project | For comparison |
+|---|---:|---|
+| Speed on short questions | **76–80 tokens/s** | 35 with Ollama, same base model |
+| Web research, several sources ([FRAMES](https://huggingface.co/datasets/google/frames-benchmark)) | **18 / 20** | 8 / 20 without the web |
+| Web research, single facts ([SimpleQA Verified](https://huggingface.co/datasets/google/simpleqa-verified)) | **39 / 39** ¹ | 1 / 40 without the web |
+| [Terminal-Bench 2.1](https://www.tbench.ai/), 30 random tasks | **20 / 30** (67 %) | 69 / 90 (77 %) in public runs of the 8-bit model |
+| French reading comprehension ([Belebele](https://huggingface.co/datasets/facebook/belebele)) | **195 / 200** | easy, public test |
+| Legitimate questions refused, at most | **9 / 349** | 130 / 351 for the original model |
 
-## What the agent can do
+¹ One question was set aside: its benchmark answer was online.
 
-| Ask for | What happens |
-|---|---|
-| "Fix this project" / "build this tool" | It reads the files, edits them and runs the tests, asking for approval before each command |
-| `/projet` a large program | A plan and an automatic check are written first, then the program is built piece by piece until the check passes. A second agent then reviews it, in rounds. `projet.bat` runs it alone in a Docker sandbox that sees only the folder of the project |
-| `/script` | Bash, PowerShell or CMD, checked by ShellCheck or PSScriptAnalyzer, then really run |
-| `/cherche` "What is the latest…" | Keyless web search with three services in relay, then a real browser when a page needs JavaScript |
-| `/video` a YouTube, TikTok, Instagram or X link | Transcript (site captions or local Whisper) plus 16 to 48 frames chosen where the picture changes |
-| `/image` "Draw a picture for my course" | The model writes the prompt, frees the GPU, runs a local diffusion model, then checks the picture |
-| `/pdf` "Make me a revision sheet" | Sources read first, a print theme with automatic diagrams, then layout checks by code |
-| `/verifie` | A second agent reviews the work without having seen how it was made |
-| `/corrige` + the errors | Each error is reproduced, its cause fixed, and the program compared with the original when there is one |
+Refusals are counted by published classifiers, never by the author. Protocols, failures and results per question: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
   U["User"] <-->|"approves each command"| Q["Qwen Code"]
-  Q --> X["Extension of this project<br/>commands, skills, sub-agents"]
-  X --> T["Tools (MCP)<br/>web, video, pictures, PDF, browser"]
-  Q --> H["Shell<br/>Bash, PowerShell, CMD"]
-  subgraph E["Inference engine, one 8 GB GPU"]
-    direction TB
-    M1["VRAM: shared layers +<br/>~2,900 most used experts"] --- M2["RAM: warm experts,<br/>computed by the CPU"] --- M3["NVMe SSD: all 10,240 experts,<br/>memory-mapped"]
-  end
+  Q --> X["Extension<br/>commands, skills, sub-agents"]
+  X --> T["MCP tools<br/>web, video, pictures, PDF"]
+  Q --> H["Bash, PowerShell, CMD"]
   Q <--> E
+  subgraph E["Patched engine"]
+    direction TB
+    M1["GPU: shared layers and<br/>most used experts"] --- M2["RAM: warm experts,<br/>computed by the CPU"] --- M3["SSD: all 10,240 experts,<br/>memory-mapped"]
+  end
 ```
 
-1. **Mixture of experts, split over three memories.** Only 8 of 256 experts per layer are used for one token. About 80 % of the requests are served
-   from VRAM; the rest comes from RAM and from the SSD.
-2. **An engine patch for Windows.** [Extensa](https://github.com/dialectmaterial/extensa) could map its experts from disk on Linux only. The
-   [patch](engine/extensa-v0.8.1-windows-mmap.patch) ports it to Windows, adds a RAM ceiling that follows the other applications, and a way to free the GPU on demand.
-3. **A checkpoint assembled from public parts.** Uncensored Swift weights in 4 bits, two language adapters and the original n-gram table, with SHA-256 checks. No retraining.
-4. **Speculative decoding.** A small DFlash2 drafter proposes several tokens; the large model verifies them in one pass.
-5. **An established agent instead of a homemade one.** [Qwen Code](https://github.com/QwenLM/qwen-code) keeps the reasoning of the model and a stable history. The tools of
-   this project are plugged into it as one extension.
+The model is a mixture of experts: each layer uses 8 experts out of 256 for one token, so most of the weights can wait outside the GPU. A small drafter proposes several tokens at once and the large model checks them in one pass.
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Engineering highlights
 
-## Testing a model that must not see the answers
+| Problem | Solution | Effect |
+|---|---|---|
+| The engine could leave experts on disk on Linux only | [C++ / CUDA patch](engine/extensa-v0.8.1-windows-mmap.patch) for Windows: mapped sections, prefetch, RAM ceiling that follows the other programs | 17 GB of experts no longer have to fit in free RAM |
+| No published checkpoint had the right layout | [Assembly from public parts](engine/assemble_swift.py): 120 matrices grafted, two language adapters merged, SHA-256 checks, no retraining | foreign words in French answers: 40 / 90 → 2 / 90 |
+| The model found the hidden tests and copied from them | Score cancelled, protocol rebuilt: [AppContainer sandbox](app/bac.py) without network, blind feedback, [audit](evals/audit.py) of the solutions | 34 attempts refused, no leak found in the final scores |
+| The first agent, written from scratch, failed on large projects | Three design errors identified, then a move to Qwen Code with the tools exposed through [MCP](app/serveur_mcp.py) | whole SQL engine: 0 / 26 → 24 / 26 |
+| The agent declares a program finished while tests fail | [Docker sandbox](app/bac-a-sable) with a [stop hook](app/bac-a-sable/controle-fin.sh): automatic check, then independent review before it may end | Python interpreter: 15 / 33 → 22 / 33 after one review |
 
-The first coding score was **cancelled**: on 7 exercises, the model had looked for the hidden tests on the disk and copied from them instead of solving the
-problem. The protocol was rebuilt around that finding:
+What was tried and brought nothing is [listed too](docs/ARCHITECTURE.md#8-what-brought-nothing).
 
-- **Isolation.** The model's code runs in a Windows AppContainer: its own folder, no network, no personal files, limits on memory, processes and time.
-- **Hidden tests stay hidden.** The agent sees only which tests failed, never their file. A filter refuses solutions that try to read them (34 attempts refused in the two exams).
-- **Audit afterwards.** Saved solutions are graded again and searched for constants that exist only in the tests. None was found.
-- **The grader is graded.** The 62 official solutions must pass and empty files must fail before any score counts.
-- **Unseen exercises.** 28 exercises were never opened during the tuning of the agent. Their score is the one to remember.
-- **References written first.** For the team of agents, the expected answers and an independent reference were written before each run.
+## What the agent does
 
-That protocol was built for the first agent. The large projects are graded the same way, in containers. Everything, including the experiments that brought nothing, is in [docs/EVALUATION.md](docs/EVALUATION.md).
+- **Code**: `/projet` for a large program (plan, check, build, review), `/script` for Bash, PowerShell or CMD, `/corrige` to fix reported errors, `/verifie` for an independent review.
+- **Research**: `/cherche` searches the web without a key and cites its sources; `/video` reads a YouTube, TikTok, Instagram or X link, both speech and images.
+- **Documents**: `/pdf` writes and checks a typeset document, `/image` draws with a local diffusion model.
 
-## Examples
+Untouched output, mistakes included: [revision sheet](examples/photosynthese.pdf) · [course on search trees](examples/abr.pdf) · [report](examples/smic.pdf) · [picture](examples/course-picture.png).
 
-Untouched output of the first version of the agent, with its mistakes: a [revision sheet on photosynthesis](examples/photosynthese.pdf) with its picture and diagram, a
-[course sheet on binary search trees](examples/abr.pdf), a [report on the French minimum wage](examples/smic.pdf), a
-[CV built from notes](examples/cv.pdf), and this picture, requested for a lesson on the TCP handshake:
+## Repository
 
-<img src="examples/course-picture.png" alt="Two robots on circuit boards exchange a blue and a green sphere across a small bridge" width="620">
-
-## Topics covered
-
-| Area | Where in the code |
+| Folder | Content |
 |---|---|
-| Inference engine: memory mapping, working-set control, GPU sharing (C++ / CUDA, Win32) | [`engine/extensa-v0.8.1-windows-mmap.patch`](engine/extensa-v0.8.1-windows-mmap.patch) |
-| Model weights: safetensors format, grafting of tensors by byte range, merging of adapters, quantized formats | [`engine/assemble_swift.py`](engine/assemble_swift.py), [`engine/assemble_hybride.py`](engine/assemble_hybride.py) |
-| Agent extension: commands, skills, sub-agents, MCP server | [`app/qwen-extension.json`](app/qwen-extension.json), [`app/serveur_mcp.py`](app/serveur_mcp.py) |
-| Agent loop written from scratch, and why it was replaced | [`app/ancien-agent/`](app/ancien-agent/), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#4-the-agent-qwen-code-instead-of-a-homemade-one) |
-| Security: sandboxing of generated code, refusal of local network addresses, approval of plugins | [`app/bac.py`](app/bac.py), [`app/outils.py`](app/outils.py) |
-| Multimodal tools: video frames, transcription, picture generation, document control | [`app/outils.py`](app/outils.py), [`app/skills/`](app/skills/) |
-| Evaluation: hidden tests, contamination control, anti-cheating, tests of the judges | [`evals/`](evals/), [`docs/EVALUATION.md`](docs/EVALUATION.md) |
-
-## Install
-
-Requirements: Windows 11, an NVIDIA GPU with 8 GB, 32 GB of RAM, about 110 GB free on an NVMe SSD, Python 3.12 or later, Node.js, Git for Windows, ffmpeg, Chrome or Edge.
-Large files live in `C:\IA-Local`.
-
-```bat
-:: 1. engine: apply the patch to Extensa v0.8.1 (commit 90ca352), then build it with MSVC and CUDA
-git clone https://github.com/dialectmaterial/extensa C:\IA-Local\extensa-mmap-std
-cd /d C:\IA-Local\extensa-mmap-std && git checkout 90ca352 && git apply <this repository>\engine\extensa-v0.8.1-windows-mmap.patch
-<this repository>\engine\build-extensa.bat extensa-mmap-std
-
-:: 2. model: see docs/ENGINE.md (public weights, checked by SHA-256)
-
-:: 3. agent: Qwen Code, its settings (this replaces an existing settings file) and the extension of this repository
-npm install -g @qwen-code/qwen-code@0.32.0
-copy app\qwen-settings.example.json %USERPROFILE%\.qwen\settings.json
-qwen extensions link app
-
-:: 4. start: double-click app\agent.bat, or drop a project folder on it
-```
-
-`app\lancer.bat` alone starts an OpenAI-compatible server on `http://127.0.0.1:8087`. For pictures, copy `app\local.exemple.json` to `app\local.json` and give
-the folder of a portable ComfyUI with Z-Image Turbo and FLUX.2 Klein.
-
-## Repository layout
-
-```text
-app/       qwen-extension.json · QWEN.md (rules) · commands/ · skills/ · agents/ · serveur_mcp.py + outils.py (web, video, pictures, PDF)
-           agent.bat, lancer.bat (start) · bac.py (sandbox) · ancien-agent/ (first agent) · workflows/ (ComfyUI graphs)
-engine/    Windows patch for Extensa, build script, assembly of both checkpoints
-evals/     communaute.sh (Terminal-Bench, large projects) · mceval/, cmd/ (shells) · juge_censure.py (third-party judges)
-           evalue.py (code, maths, reading) · projets/ (hidden tests) · equipe/, documents/, video_plans.py (first agent) · results/
-docs/      architecture, engine, evaluation, refusal removal
-examples/  documents and pictures made by the agent, untouched
-```
+| [`engine/`](engine/) | Windows patch, build script, checkpoint assembly |
+| [`app/`](app/) | Qwen Code extension, MCP tools, sandboxes, launchers; the first agent is in `ancien-agent/` |
+| [`evals/`](evals/) | hidden tests, benchmark runners, judges, results per question |
+| [`docs/`](docs/) | architecture, engine, evaluation, refusal removal, installation |
 
 Identifiers and comments in the code are in French.
 
 ## Limits
 
-- It is far from the best hosted models on long and difficult tasks: the base model scores 24 on the Artificial Analysis index, the leaders are above 60.
-- Speed depends on the RAM left by the other applications: a browser with many tabs can halve it.
-- Large programs come out incomplete: the best run still fails some hidden tests.
-- A reviewer finds many errors, not all: an important document or program must be read again by a person.
-- The model answers sensitive questions instead of refusing them. The person who uses it is responsible for what they ask and do with it.
+- Large programs written from scratch are the weak point, and scores vary between runs: the same `make` project went from 0 to 13 out of 29.
+- The best hosted models remain far ahead on long, difficult tasks.
+- Speed depends on the RAM left by other programs: 21 to 57 tokens/s on average over long projects.
+- The model answers sensitive questions instead of refusing them. The person who uses it is responsible for what they do with the answers.
 
-## Credits
+## Credits and license
 
-This project assembles and extends open work: [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (Qwen team),
-[NVFP4 weights and DFlash2 drafter](https://huggingface.co/RadixArk) (RadixArk),
-[Swift](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B) (UkisAI), its [uncensored edition](https://huggingface.co/OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF) and [Heretic v3](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3) (OS-Software),
-[NVFP4 conversion](https://huggingface.co/TheWanderer1981/Swift-Qwen4-35B-A3B-Uncensored-Heretic-NVFP4) (TheWanderer1981), language adapters (Baguvics, LPFchan, CreeJee), [Qwen Code](https://github.com/QwenLM/qwen-code), [Superpowers](https://github.com/obra/superpowers),
-[Extensa](https://github.com/dialectmaterial/extensa) (Apache-2.0), ComfyUI, yt-dlp, Whisper, and the authors of the benchmarks cited in the documents.
-No weights are redistributed here.
+Built on open work: [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), [Swift](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B) and its [uncensored edition](https://huggingface.co/OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF), [Extensa](https://github.com/dialectmaterial/extensa), [Qwen Code](https://github.com/QwenLM/qwen-code), [Superpowers](https://github.com/obra/superpowers), ComfyUI, yt-dlp and Whisper. Every source of weights is listed in [docs/ENGINE.md](docs/ENGINE.md). No weights are redistributed here.
 
-Code: [MIT](LICENSE). The engine patch follows the licence of Extensa, Apache-2.0.
+Code under the [MIT license](LICENSE); the engine patch follows the license of Extensa, Apache-2.0 ([NOTICE](NOTICE)).
+
+*Rayan Djebar, 2026*

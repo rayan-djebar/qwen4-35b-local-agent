@@ -1,0 +1,9 @@
+Qwen4-35B Local Agent
+Copyright (c) 2026 Rayan Djebar
+
+Third-party material (not covered by the MIT license above):
+- engine/extensa-v0.8.1-windows-mmap.patch modifies Extensa
+  (https://github.com/dialectmaterial/extensa) and is distributed under
+  the Apache License 2.0, like the original.
+- Model weights are not included. Qwen/Qwen4-35B-A3B and the derived
+  builds used here are published by their authors under Apache-2.0.
