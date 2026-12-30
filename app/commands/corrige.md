@@ -1,5 +1,5 @@
 ---
-description: Corrige le programme à partir des erreurs collées, puis retient la leçon pour les prochaines sessions
+description: Corrige le programme à partir des erreurs collées
 ---
 
 The user tried the program and reports these errors: {{args}}
@@ -9,4 +9,3 @@ The user tried the program and reports these errors: {{args}}
 3. **Fix the cause** in the shared place, then try at least three neighbouring cases the user did not mention.
 4. **Compare with the original** when it exists on the machine and the request allows it (python, sqlite3, bash, make...): run many small programs through both, not only the tests written for this project.
 5. Run every test again. Report plainly: fixed, not fixed, not checked.
-6. **Keep the lesson.** If the cause can happen again in another project, propose one line for `~/.qwen/QWEN.md`, under `## Lessons`: the language, the mistake, the habit that avoids it. General, never the details of this program. Merge it with a line already there when they are close, and keep 20 lines at most. Write it once the user agrees.

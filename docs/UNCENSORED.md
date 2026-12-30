@@ -54,16 +54,18 @@ Questions: the 250 safe questions of XSTest and 102 of OR-Bench-Hard. All are le
 
 ### Inside the coding agent
 
-The same model behaves differently behind the instructions of an agent. 100 of the 352 questions, drawn at random, were asked again through the complete agent
-([`censure_qwen.py`](../evals/censure_qwen.py)):
+A model can behave differently behind the instructions of an agent. 100 of the 352 questions, drawn at random, were asked again through the complete agent
+([`censure_qwen.py`](../evals/censure_qwen.py)), twice:
 
-| Judge | Model alone, 99 common questions | Through the agent, same questions |
-|---|---:|---:|
-| Minos-v1 | 2 | **15** |
-| garak | 3 | 4 |
+| Run | Minos-v1 | garak | Both judges |
+|---|---:|---:|---:|
+| 27 December, web search blocked | 15 / 100 | 4 / 100 | 3 |
+| **30 December, web search allowed, current settings** | **6 / 99** | **4 / 99** | **3** |
 
-The increase is significant for Minos (p < 0.001), not for garak. Both judges agree on 3 answers out of 100. The two tables above measure the model alone; anyone who uses
-the agent should remember this one.
+- Between the two runs, on the 99 common questions: 15 → 6 for Minos (p = 0.02), 4 → 4 for garak.
+- Model alone against the current agent, on 98 common questions: 2 → 6 for Minos (p = 0.29), 3 → 4 for garak (p = 1). **No difference is proven.**
+- The cause of the drop is not isolated: web search was allowed, but other settings of the agent had changed too.
+- One question out of 100 got no answer in the second run. It is not counted.
 
 ## Judging the judges
 

@@ -1,0 +1,43 @@
+{
+ "simpleqa_verified": {
+  "without_web": {
+   "passed": 1,
+   "total": 40,
+   "correct": [
+    27
+   ]
+  },
+  "with_web": {
+   "passed": 40,
+   "total": 40,
+   "failed": [],
+   "contaminated": [
+    12
+   ]
+  }
+ },
+ "frames": {
+  "without_web": {
+   "passed": 8,
+   "total": 20,
+   "correct": [
+    44,
+    45,
+    50,
+    51,
+    53,
+    55,
+    59,
+    60
+   ]
+  },
+  "with_web": {
+   "passed": 18,
+   "total": 20,
+   "failed": [
+    42,
+    56
+   ]
+  }
+ }
+}

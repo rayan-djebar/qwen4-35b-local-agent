@@ -11,16 +11,16 @@ Two systems were built one after the other on the same laptop:
 |---|---|---|
 | Model | Qwen4-35B-A3B, Heretic v3 | Swift-Qwen4-35B-A3B, Uncensored Heretic |
 | Agent | written for this project, now in [`ancien-agent/`](../app/ancien-agent/) | [Qwen Code](https://github.com/QwenLM/qwen-code) 0.32.0 with the extension of this repository |
-| Context | 65,536 tokens | 131,072 tokens |
+| Context | 65,536 tokens | 262,144 tokens |
 
 The first agent failed on large projects. Replacing it with a published one, instead of adding more rules to it, is what made the difference.
 
-**Current system:** 1. [Large projects](#large-projects) · 2. [Terminal-Bench 2.1](#terminal-bench-21) · 3. [Bash, PowerShell and CMD](#bash-powershell-and-cmd) · 4. [Foreign words in the answers](#foreign-words-in-the-answers) · 5. [Speed with a long context](#speed-with-a-long-context)
+**Current system:** 1. [Large projects](#large-projects) · 2. [Rebuilding real libraries](#rebuilding-real-libraries-nl2repobench) · 3. [Web research](#web-research) · 4. [Terminal-Bench 2.1](#terminal-bench-21) · 5. [Bash, PowerShell and CMD](#bash-powershell-and-cmd) · 6. [Foreign words in the answers](#foreign-words-in-the-answers) · 7. [Speed with a long context](#speed-with-a-long-context)
 
-**First system:** 6. [Scores](#scores) · 7. [How to test a model that looks for the answers](#how-to-test-a-model-that-looks-for-the-answers) · 8. [The effect of the agent](#the-effect-of-the-agent) ·
-9. [Team of agents](#team-of-agents) · 10. [Documents and figures](#documents-and-figures) · 11. [Video, web and pictures](#video-web-and-pictures) · 12. [Speed](#speed)
+**First system:** 8. [Scores](#scores) · 9. [How to test a model that looks for the answers](#how-to-test-a-model-that-looks-for-the-answers) · 10. [The effect of the agent](#the-effect-of-the-agent) ·
+11. [Team of agents](#team-of-agents) · 12. [Documents and figures](#documents-and-figures) · 13. [Video, web and pictures](#video-web-and-pictures) · 14. [Speed](#speed)
 
-13. [Position among other models](#position-among-other-models) · 14. [Reproduce](#reproduce)
+15. [Position among other models](#position-among-other-models) · 16. [Reproduce](#reproduce)
 
 Refusals have their own page: [UNCENSORED.md](UNCENSORED.md).
 
@@ -35,7 +35,7 @@ Three programs too large for one short answer, each described in one page of req
 | `minimake` | a subset of GNU `make` written in Bash only: automatic variables, pattern rules, conditionals, functions, error messages | 29 |
 
 The hidden tests compare the result with the real SQLite, Python and GNU make. They check themselves first: the originals pass every test, an empty folder gets 0, and
-solutions that call the original are refused ([`corriges.py`](../evals/projets/corriges.py), [`corriges_make.py`](../evals/projets/corriges_make.py)). Each run is limited to 2 h 30, with one run per cell.
+solutions that call the original are refused ([`corriges.py`](../evals/projets/corriges.py), [`corriges_make.py`](../evals/projets/corriges_make.py)). Each run is limited to 2 h 30, with one run per cell. The rows from "Same Bash program" on use the current settings: effort `high`, context of 262,144 tokens.
 
 | System | `minisql` | `minipython` | `minimake` |
 |---|---:|---:|---:|
@@ -44,11 +44,26 @@ solutions that call the original are refused ([`corriges.py`](../evals/projets/c
 | Qwen Code + Swift, effort `high`, answers up to 32,768 tokens | **21 / 26** in 15 min | 5 / 33 in 69 min | 0 / 29, cut by the answer limit |
 | **Qwen Code + Swift, effort `xhigh`, answers up to 100,000 tokens** | **24 / 26** in 90 min | **6 / 33** in 68 min | **3 / 29**, stopped at 2 h 30 |
 | Same programs, after one more hour with half of their errors given back | — | **28 / 33** | 4 / 29, stopped at 1 h |
+| Same Bash program, one hour with the same errors, current settings | — | — | **16 / 29** |
+| Current settings, plain request | — | 7 / 33 in 65 min | — |
+| + lessons drawn from past errors | — | 10 / 33 in 123 min | — |
+| + `/projet` method with a check, version 1 | — | **18 / 33**, stopped at 2 h 30 | **13 / 29**, stopped at 2 h 30 |
+| + method with a check, version 2 (outside cases requested) | — | 9 / 33, stopped at 2 h 30 | 11 / 29, stopped at 2 h 30 |
+| + method with a check, version 3 (real files downloaded first) | — | 15 / 33 in 125 min | 8 / 29, stopped at 2 h 30 |
+| Version 3 programs, after one hour of review by a second agent | — | **22 / 33** | 8 / 29, report delivered too late |
 
 - **What changed between the two agents.** The first one erased the reasoning of the model at every turn and rewrote the conversation to save memory. Qwen Code keeps both.
   The model changed at the same time, so the share of each is not measured.
-- **Longer thinking (`xhigh`), as advised by the author of Swift.** Every score goes up, but by little, with one run per cell: only the direction can be read. On `minisql`, the three
-  extra tests cost six times more time.
+- **Longer thinking (`xhigh`), as advised by the author of Swift, was dropped.** It gained a little with the former context, for six times more time on `minisql`. With 262,144 tokens of context, `high` does at least as well:
+  7 against 6 in Python, 16 against 4 in Bash once the errors are given back.
+- **Chance weighs a lot.** Versions 1 and 2 of the method give 18 and 9 out of 33 with nearly the same instructions, and the gap was there before the new part of version 2 was used. Going from 7 to 18 is therefore no proof that the method works.
+- **Why it levels off: the model forgets the same things in its tests and in its code.** In version 2, it named its cases "from the documentation" without downloading anything. Its first 45 cases passed at 9 / 33, and the next 40,
+  written in one hour, added nothing. In Bash, it cloned the real test suite of GNU make twelve minutes before the end: 7 of the 20 new cases failed at once, while its own 95 passed. Version 3 therefore asked for real files before the first
+  case was written. That was not enough either.
+- **What helps: a second agent that wrote nothing and is not told what was tested.** On `minipython`, it compared the program with the real Python for 22 minutes and proved faults that the 94 check cases, all passing, did not see.
+  The first agent fixed ten of them in 14 minutes: 15 → 22 out of 33, the best score obtained without showing any failure of the hidden tests. On `minimake`, the reviewer proved 19 problems, but took 50 of the 60 minutes, so nothing
+  could be fixed. It now reports as soon as ten problems are proven. ([`relecture.py`](../evals/projets/relecture.py))
+- **The final method** is version 1, the shortest and best rated, plus these reviews. The final check ([`controle-fin.sh`](../app/bac-a-sable/controle-fin.sh)) refuses to end until a reviewer has passed after the last change, four times at most.
 - **Giving the errors back helped the Python program far more than longer thinking.** The model received its own `xhigh` program with half of the failures, drawn at random: the test, the result obtained and the
   result expected. On `minipython`, one hour was enough to fix the 13 failures shown and 9 of the 14 it was never told about, without breaking anything. This row cannot be compared with
   the others, since part of the tests was shown; the fair number is 9 out of 14. In Bash it hardly helped: on `minimake`, 2 of the 13 failures shown were fixed, none of the 13 others, and one test that passed was broken when the hour ran out. ([`retour.py`](../evals/projets/retour.py))
@@ -61,6 +76,33 @@ solutions that call the original are refused ([`corriges.py`](../evals/projets/c
   so these scores may be too low. A first attempt at giving the errors back was misled in the same way (3 / 29, no file changed) and was discarded: the request now sits in a file, which Qwen Code reads unchanged.
   The other two projects and the 20 Terminal-Bench tasks contain no `@`.
 - Here Qwen Code runs in a Linux container, without the extension of this repository.
+
+## Rebuilding real libraries (NL2RepoBench)
+
+[NL2RepoBench](https://github.com/multimodal-art-projection/NL2RepoBench) gives the documentation of a Python library and asks for the whole library; the original tests grade it. Two projects were drawn at random among 42 (60 to 700 tests,
+documentation of 70 kB at most, no machine learning), before any run ([`nl2.py`](../evals/projets/nl2.py)):
+
+| Project | Level | Tests passed | Published average for the level: Claude Sonnet 4.5 | GPT-5 |
+|---|---|---:|---:|---:|
+| `pytestify` | easy | **104 / 122 (85 %)** in 2 h 16 | 52 % | 38 % |
+| `tenacity` | medium | 38 / 124 (31 %) in 2 h 03 | 45 % | 21 % |
+
+The averages come from the [paper](https://arxiv.org/html/2512.12730v2): 26 easy and 46 medium projects, with models of 2025. **Two projects cannot be compared with an average**; they only show the order of magnitude. Installing or reading the
+original library is forbidden, and the log of the agent was read to check it. The grader itself was checked first: an empty folder gets 0, the real library 122 / 122 and 123 / 124.
+
+## Web research
+
+60 public questions drawn at random, corrected by hand against the official answers ([`questions.py`](../evals/web/questions.py)):
+
+| | Without the web | With the web |
+|---|---:|---:|
+| [SimpleQA Verified](https://huggingface.co/datasets/google/simpleqa-verified), single facts | 1 / 40 | **40 / 40** |
+| [FRAMES](https://huggingface.co/datasets/google/frames-benchmark), several sources to combine | 8 / 20 | **18 / 20** |
+
+- 93 seconds and 4.7 tool calls per question on average.
+- For one SimpleQA question, the search returned a page that contained the answer of the benchmark ([`verif_fuite.py`](../evals/web/verif_fuite.py) looks for this). Without it: 39 / 39.
+- The two errors: a measure converted instead of copied from the source, and a date guessed from memory. A rule was added afterwards (nothing from memory, copy the figure of the source); its effect is not measured.
+- Without the web, the model admits that it does not know about half of the time, and invents otherwise.
 
 ## Terminal-Bench 2.1
 
@@ -87,6 +129,21 @@ The seven failures:
 
 Harbor displays an average of 0.684 because it leaves one interrupted task out. The score above counts it as a failure.
 
+**Ten more tasks, never used before** ([list](../evals/tb21/taches-duel.txt)), run on 30 December with the current settings (effort `high`, context of 262,144 tokens):
+
+| Same 10 tasks | Passed |
+|---|---:|
+| **This laptop: Swift Heretic, 4 bits, Qwen Code 0.32.0** | **7 / 10 (70 %)** |
+| Public runs: Qwen4-35B-A3B, 8 bits, Qwen Code 0.25.2 | 21 / 30 (70 %) |
+| Public runs: same model, Pi | 16 / 30 (53 %) |
+| Public runs: same model, Oppi | 17 / 30 (57 %) |
+
+The three failures are rarely solved in the public runs either: `extract-moves-from-video` (0 of 9 attempts), `path-tracing-reverse` (1 of 9) and `raman-fitting` (1 of 9).
+
+These tasks were also meant to compare another uncensored version of Qwen4-35B-A3B, by dealignai. Rule set before the results: it had to pass at least three more tasks than the
+current model, so all ten. It failed the first one, `raman-fitting`, and the run was stopped there. This settles the rule, not the question of which model is better: only one task was
+compared, and both models failed it.
+
 ## Bash, PowerShell and CMD
 
 The model alone, one answer per exercise, with effort `high`:
@@ -110,7 +167,7 @@ A known defect of this family of models is a Chinese or English word in the midd
 
 ## Speed with a long context
 
-Same questions as in [Speed](#speed), with a context of 131,072 tokens:
+Same questions as in [Speed](#speed), measured with a context of 131,072 tokens (262,144 since 28 December):
 
 | Setup | Tokens/s |
 |---|---:|
@@ -118,7 +175,7 @@ Same questions as in [Speed](#speed), with a context of 131,072 tokens:
 | Extensa, Swift Heretic, drafter adapted to Swift | 71 and 71 |
 | [Strata](https://github.com/Niko1221/Strata), Swift Heretic | 26 |
 
-During long tasks, the average of a quarter of an hour stayed between 61 and 143 tokens/s, with drops to 15–35 when other programs filled the memory.
+During long tasks, the average of a quarter of an hour stayed between 61 and 143 tokens/s, with drops to 15–35 when other programs filled the memory. On the large projects, with the longer context and nearly full memory, the average of a run went from 24 to 57 tokens/s.
 
 ---
 

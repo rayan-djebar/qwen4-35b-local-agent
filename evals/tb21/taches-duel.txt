@@ -1,0 +1,10 @@
+build-cython-ext
+code-from-image
+configure-git-webserver
+extract-moves-from-video
+large-scale-text-editing
+path-tracing-reverse
+polyglot-c-py
+prove-plus-comm
+pytorch-model-recovery
+raman-fitting

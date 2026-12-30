@@ -18,5 +18,5 @@ if not exist C:\IA-Local\atelier mkdir C:\IA-Local\atelier
 if "%~1"=="" (cd /d C:\IA-Local\atelier) else (cd /d "%~1")
 rem MSYSTEM : Qwen Code se sert alors de bash (Git) et non de cmd.
 set MSYSTEM=MINGW64
-call qwen
+if "%MODE%"=="projet" (call "%~dp0bac-a-sable\ouvrir.bat") else call qwen
 pause

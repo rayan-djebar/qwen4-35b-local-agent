@@ -14,5 +14,8 @@ description: Research a question on the web and answer with verified, dated fact
 5. A page that needs clicks, a form or a filter: `plugin` with name `browser` (browser_navigate, browser_snapshot, then browser_click or browser_type
    with the `ref` shown in the snapshot). Never enter passwords, never buy or publish anything, never solve a captcha.
 6. For the code of a library: `plugin` with name `docs` (resolve-library-id, then query-docs) gives its current documentation.
+7. Nothing from memory: every date, status or number that decides the answer must be read on a page. Before you count or rank from a list, read what
+   the list says it includes and apply that definition. Give a figure as the source prints it, in the unit asked, not your own conversion.
+   Count and compute with a short script when you can run one.
 
 Answer first, then the evidence: each fact with its link and its date. Say clearly what could not be confirmed.

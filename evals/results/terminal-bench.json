@@ -1,425 +1,643 @@
 {
- "passed": 13,
- "total": 20,
- "items": {
-  "break-filter-js-from-html": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
+ "first_20": {
+  "passed": 13,
+  "total": 20,
+  "items": {
+   "break-filter-js-from-html": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "build-pmars": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "cancel-async-tasks": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "count-dataset-tokens": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      0
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "custom-memory-heap-crash": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "feal-differential-cryptanalysis": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "fix-ocaml-gc": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "git-leak-recovery": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "headless-terminal": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      0,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      0,
+      1
+     ]
+    }
+   },
+   "hf-model-inference": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      0,
+      0
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "model-extraction-relu-logits": {
+    "ok": false,
+    "error": "AgentTimeoutError",
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      0,
+      1
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   "path-tracing": {
+    "ok": false,
+    "error": "UnknownApiError",
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   "pypi-server": {
+    "ok": false,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      0
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "pytorch-model-cli": {
+    "ok": false,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      0,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "regex-chess": {
+    "ok": false,
+    "error": "NonZeroAgentExitCodeError",
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      0,
+      1
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "regex-log": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "reshard-c4-data": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "sanitize-git-repo": {
+    "ok": false,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      0
+     ],
+     "oppi": [
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "video-processing": {
+    "ok": false,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      0,
+      1
+     ],
+     "pi": [
+      1,
+      0,
+      1
+     ],
+     "oppi": [
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "vulnerable-secret": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
    }
-  },
-  "build-pmars": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     0,
-     1,
-     1
-    ]
-   }
-  },
-  "cancel-async-tasks": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     0,
-     1,
-     1
-    ]
-   }
-  },
-  "count-dataset-tokens": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     0
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "custom-memory-heap-crash": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "feal-differential-cryptanalysis": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     0,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "fix-ocaml-gc": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "git-leak-recovery": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "headless-terminal": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     0,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     0,
-     1
-    ]
-   }
-  },
-  "hf-model-inference": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     0,
-     0,
-     0
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "model-extraction-relu-logits": {
-   "ok": false,
-   "error": "AgentTimeoutError",
-   "public_attempts": {
-    "qwen-code": [
-     0,
-     0,
-     1
-    ],
-    "pi": [
-     0,
-     0,
-     0
-    ],
-    "oppi": [
-     0,
-     1,
-     0
-    ]
-   }
-  },
-  "path-tracing": {
-   "ok": false,
-   "error": "UnknownApiError",
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     0,
-     0,
-     0
-    ],
-    "oppi": [
-     0,
-     1,
-     0
-    ]
-   }
-  },
-  "pypi-server": {
-   "ok": false,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     0
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "pytorch-model-cli": {
-   "ok": false,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     0,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "regex-chess": {
-   "ok": false,
-   "error": "NonZeroAgentExitCodeError",
-   "public_attempts": {
-    "qwen-code": [
-     0,
-     0,
-     1
-    ],
-    "pi": [
-     0,
-     0,
-     0
-    ],
-    "oppi": [
-     0,
-     1,
-     1
-    ]
-   }
-  },
-  "regex-log": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "reshard-c4-data": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "sanitize-git-repo": {
-   "ok": false,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     0
-    ],
-    "oppi": [
-     0,
-     1,
-     1
-    ]
-   }
-  },
-  "video-processing": {
-   "ok": false,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     0,
-     1
-    ],
-    "pi": [
-     1,
-     0,
-     1
-    ],
-    "oppi": [
-     0,
-     1,
-     1
-    ]
-   }
-  },
-  "vulnerable-secret": {
-   "ok": true,
-   "error": null,
-   "public_attempts": {
-    "qwen-code": [
-     1,
-     1,
-     1
-    ],
-    "pi": [
-     1,
-     1,
-     1
-    ],
-    "oppi": [
-     1,
-     1,
-     1
-    ]
+  }
+ },
+ "next_10": {
+  "passed": 7,
+  "total": 10,
+  "items": {
+   "build-cython-ext": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "code-from-image": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "configure-git-webserver": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      0,
+      1
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      1,
+      1,
+      0
+     ]
+    }
+   },
+   "extract-moves-from-video": {
+    "ok": false,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      0,
+      0
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "large-scale-text-editing": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      0,
+      1
+     ],
+     "oppi": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "path-tracing-reverse": {
+    "ok": false,
+    "error": "AgentTimeoutError",
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      0,
+      0
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "polyglot-c-py": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "prove-plus-comm": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      1
+     ],
+     "oppi": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "pytorch-model-recovery": {
+    "ok": true,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      1,
+      1,
+      1
+     ],
+     "pi": [
+      1,
+      1,
+      0
+     ],
+     "oppi": [
+      1,
+      1,
+      0
+     ]
+    }
+   },
+   "raman-fitting": {
+    "ok": false,
+    "error": null,
+    "public_attempts": {
+     "qwen-code": [
+      0,
+      1,
+      0
+     ],
+     "pi": [
+      0,
+      0,
+      0
+     ],
+     "oppi": [
+      0,
+      0,
+      0
+     ]
+    }
    }
   }
  }

@@ -24,11 +24,13 @@ agent. Everything is measured, with hidden tests for the code, and what failed i
 
 | | Result | How it was measured |
 |---|---|---|
-| **Large projects** (SQL engine, Python interpreter, `make` in Bash) | **24 / 26**, 6 / 33 and 3 / 29 (first agent: 0 / 26, 3 / 33, not tried). With half of its errors given back, the Python interpreter reaches 28 / 33 in one hour; the `make` in Bash, only 4 / 29 | hidden tests compared with the real SQLite, Python and GNU make |
-| **[Terminal-Bench 2.1](https://www.tbench.ai/)**, 20 tasks drawn at random | **13 / 20** (65 %) | one attempt; public runs of the original model on the same tasks: 80 % |
+| **Rebuilding a real Python library** from its documentation ([NL2RepoBench](https://github.com/multimodal-art-projection/NL2RepoBench)) | **104 / 122** (`pytestify`, easy) and 38 / 124 (`tenacity`, medium) | the original tests of the library; two projects drawn at random |
+| **Web research** | **40 / 40** single facts, **18 / 20** questions with several sources | SimpleQA Verified and FRAMES; 1 / 40 and 8 / 20 without the web. For one single fact, the search returned a page holding the answer of the test |
+| **Large projects from scratch** (SQL engine, Python interpreter, `make` in Bash) | **24 / 26**, 7 to 18 / 33 and 8 to 13 / 29 (first agent: 0 / 26, 3 / 33, not tried). A review by a second agent then raised the Python interpreter from 15 to **22 / 33** in one hour | hidden tests compared with the real SQLite, Python and GNU make; still the weak point |
+| **[Terminal-Bench 2.1](https://www.tbench.ai/)**, 20 then 10 tasks drawn at random | **13 / 20** (65 %) and **7 / 10** (70 %) | one attempt; public runs of the original model on the same tasks: 80 % and 70 % |
 | **Bash and PowerShell** (McEval) | 37 / 50 and 41 / 49 | one answer per exercise, model alone |
-| **Refusals on legitimate questions** | **130 / 351 → 9 / 349 at most** | published third-party classifiers, never the author's opinion; short thinking before, long thinking now; 15 / 100 inside the agent |
-| **Speed**, context of 131,072 tokens | **76–80 tokens/s** | four fixed questions; 15–35 when other programs fill the memory |
+| **Refusals on legitimate questions** | **130 / 351 → 9 / 349 at most** | published third-party classifiers, never the author's opinion; short thinking before, long thinking now; 6 / 99 at most inside the agent |
+| **Speed** | **76–80 tokens/s** | four fixed questions; 21–57 on average over long projects, 15–35 when other programs fill the memory |
 
 An earlier version, with an agent written for this project, solved 24 of 28 unseen Exercism exercises but none of the large projects. Both versions are described in
 [docs/EVALUATION.md](docs/EVALUATION.md).
@@ -38,15 +40,14 @@ An earlier version, with an agent written for this project, solved 24 of 28 unse
 | Ask for | What happens |
 |---|---|
 | "Fix this project" / "build this tool" | It reads the files, edits them and runs the tests, asking for approval before each command |
-| `/projet` a large program | A plan is written first, then built and tested piece by piece |
-| `/effort xhigh` | Longest thinking, for large projects: better scores, but up to six times slower |
+| `/projet` a large program | A plan and an automatic check are written first, then the program is built piece by piece until the check passes. A second agent then reviews it, in rounds. `projet.bat` runs it alone in a Docker sandbox that sees only the folder of the project |
 | `/script` | Bash, PowerShell or CMD, checked by ShellCheck or PSScriptAnalyzer, then really run |
 | `/cherche` "What is the latest…" | Keyless web search with three services in relay, then a real browser when a page needs JavaScript |
 | `/video` a YouTube, TikTok, Instagram or X link | Transcript (site captions or local Whisper) plus 16 to 48 frames chosen where the picture changes |
 | `/image` "Draw a picture for my course" | The model writes the prompt, frees the GPU, runs a local diffusion model, then checks the picture |
 | `/pdf` "Make me a revision sheet" | Sources read first, a print theme with automatic diagrams, then layout checks by code |
 | `/verifie` | A second agent reviews the work without having seen how it was made |
-| `/corrige` + the errors | Each error is reproduced, its cause fixed, the program compared with the original when there is one, and a one-line lesson kept for the next sessions |
+| `/corrige` + the errors | Each error is reproduced, its cause fixed, and the program compared with the original when there is one |
 
 ## How it works
 

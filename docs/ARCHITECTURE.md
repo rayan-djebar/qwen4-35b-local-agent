@@ -50,7 +50,7 @@ less than 1.75 GiB is free or more than 5 GiB is unused. When another program su
 
 **Checkpoint.** Assembled from public parts, see [ENGINE.md](ENGINE.md).
 
-**Long conversations.** The context window is 131,072 tokens, with its cache compressed to 4 bits. The part of the conversation that did not change is reused, including from the disk.
+**Long conversations.** The context window is 262,144 tokens, with its cache compressed to 4 bits. The part of the conversation that did not change is reused, including from the disk.
 
 **Sharing the GPU.** The text model and the picture generator do not fit together in 8 GB. `POST /sleep` empties the VRAM; the generator draws and
 stops; the next question wakes the text model.
@@ -108,6 +108,10 @@ Qwen Code; a corrected version is in [`app/superpowers`](../app/superpowers/QWEN
 
 The agent works directly on the machine, so **it asks for approval before each command and each edit**. This is the default setting; it was switched off only for unattended tests.
 
+**Large projects.** [`projet.bat`](../app/projet.bat) opens Qwen Code in a Docker container ([`Dockerfile`](../app/bac-a-sable/Dockerfile)), where it works without asking. It sees only the folder of the project. The firewall set by
+[`entree.sh`](../app/bac-a-sable/entree.sh) leaves the internet and the model open, and closes the local network and the other services of the computer; the agent then loses all administrator rights. When it wants to stop, a hook
+([`controle-fin.sh`](../app/bac-a-sable/controle-fin.sh)) runs the check of the project and sends the errors back. It also refuses to end until a reviewer has passed after the last change, four times at most. The scores are in [EVALUATION.md](EVALUATION.md#large-projects).
+
 The graders of this repository run code written by the model without supervision. They use [`app/bac.py`](../app/bac.py), which creates a Windows AppContainer through `ctypes`, without administrator rights: no capability, hence no network; access to one folder and
 to a private copy of Python; a job object that limits memory, processes and time and kills everything at the end. Its self-check attempts forbidden actions
 (reading a neighbour folder, writing in the profile, opening a socket, allocating 3 GB) and fails if one succeeds.
@@ -118,6 +122,8 @@ to a private copy of Python; a job object that limits memory, processes and time
 |---|---|
 | The homemade team of agents on large programs | 0 / 26, 0 / 26, 3 / 33; replaced |
 | [Strata](https://github.com/Niko1221/Strata), another engine, at 128k context | 26 tokens/s against 53–66 for Extensa: its experts need 9.35 GiB of free RAM, this laptop has 4 to 5 left |
+| Muse Glimmer 1.5 30B, 2 bits, without refusals | 9 tokens/s and 4 / 33 on the Python interpreter |
+| Lessons drawn from past errors, then real test files downloaded before writing any case | 10 / 33 and 15 / 33 on the Python interpreter, 8 / 29 in Bash: no better than the shortest method |
 | The drafter trained for Swift | 71 tokens/s against 76–80 with the general one |
 | Two published LoRA adapters | 8/10 and 5/6 on hard exercises, against 9/10 without them |
 | AVX-512 / VNNI build | 57 against 66 tokens/s, within noise |

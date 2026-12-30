@@ -2,4 +2,4 @@
 description: Regarde et résume une vidéo ou une publication (YouTube, TikTok, Instagram, X)
 ---
 
-Use the `reseaux-sociaux` skill on this: {{args}}
+Call the `skill` tool with `ia-locale:reseaux-sociaux`, then follow it on this: {{args}}

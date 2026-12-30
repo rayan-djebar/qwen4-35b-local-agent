@@ -1,0 +1,88 @@
+{
+  "$version": 4,
+  "modelProviders": {
+    "openai": [
+      {
+        "id": "qwen4-local",
+        "name": "Qwen4 35B local",
+        "envKey": "OPENAI_API_KEY",
+        "baseUrl": "http://host.docker.internal:8087/v1",
+        "capabilities": {
+          "reasoning": {
+            "profile": "openai-effort",
+            "efforts": [
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "defaultEffort": "high"
+          }
+        },
+        "generationConfig": {
+          "timeout": 3600000,
+          "streamIdleTimeoutMs": 0,
+          "maxRetries": 2,
+          "contextWindowSize": 262144,
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "max_tokens": 100000
+          },
+          "extra_body": {
+            "reasoning_effort": "high"
+          }
+        }
+      }
+    ]
+  },
+  "security": {
+    "auth": {
+      "selectedType": "openai"
+    }
+  },
+  "model": {
+    "name": "qwen4-local"
+  },
+  "general": {
+    "outputLanguage": "auto",
+    "enableAutoUpdate": false
+  },
+  "privacy": {
+    "usageStatisticsEnabled": false
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "ui": {
+    "enableFollowupSuggestions": false
+  },
+  "memory": {
+    "enableManagedAutoMemory": false,
+    "enableManagedAutoDream": false,
+    "enableAutoSkill": false
+  },
+  "context": {
+    "clearContextOnIdle": {
+      "toolResultsThresholdMinutes": -1,
+      "toolResultsTotalCharsThreshold": -1
+    }
+  },
+  "tools": {
+    "approvalMode": "default"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/controle-fin.sh",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  },
+  "stopHookBlockingCap": 40
+}
